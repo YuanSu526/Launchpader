@@ -29,8 +29,7 @@ func setup(
 	new_target_marker: Marker3D,
 	new_motion_plan: Dictionary,
 	new_miss_window: float,
-	new_lane: int,
-	new_hit_time: float
+	new_lane: int
 ) -> bool:
 	if new_gameplay_clock == null:
 		push_error(
@@ -62,14 +61,6 @@ func setup(
 		)
 		return false
 
-	if not new_note_motion_controller.validate_motion_plan(
-		new_motion_plan
-	):
-		push_error(
-			"MovingNote: Motion Plan is invalid."
-		)
-		return false
-
 	if new_miss_window <= 0.0:
 		push_error(
 			"MovingNote: Miss Window must be greater than 0."
@@ -82,46 +73,35 @@ func setup(
 		)
 		return false
 
-	if new_hit_time < 0.0:
-		push_error(
-			"MovingNote: Hit Time cannot be negative."
-		)
-		return false
-
-	gameplay_clock = new_gameplay_clock
-	note_motion_controller = new_note_motion_controller
-
 	spawn_position = new_spawn_marker.global_position
 	target_position = new_target_marker.global_position
 
-	travel_displacement = spawn_position.distance_to(
-		target_position
+	travel_displacement = (
+		spawn_position.distance_to(
+			target_position
+		)
 	)
 
 	if travel_displacement <= 0.0:
 		push_error(
-			"MovingNote: Spawn and Target cannot be in the same position."
+			(
+				"MovingNote: Spawn and Target cannot "
+				+ "be in the same position."
+			)
 		)
 		return false
 
-	motion_plan = new_motion_plan.duplicate(true)
-
-	var planned_hit_time: float = float(
-		motion_plan["hit_time"]
-	)
-
-	var planned_travel_displacement: float = float(
-		motion_plan["travel_displacement"]
-	)
-
-	if not is_equal_approx(
-		planned_hit_time,
-		new_hit_time
+	if not new_note_motion_controller.validate_motion_plan(
+		new_motion_plan
 	):
 		push_error(
-			"MovingNote: Motion Plan Hit Time does not match note Hit Time."
+			"MovingNote: Motion Plan is invalid."
 		)
 		return false
+
+	var planned_travel_displacement: float = float(
+		new_motion_plan["travel_displacement"]
+	)
 
 	if not is_equal_approx(
 		planned_travel_displacement,
@@ -135,15 +115,25 @@ func setup(
 		)
 		return false
 
+	gameplay_clock = new_gameplay_clock
+	note_motion_controller = new_note_motion_controller
+
+	motion_plan = new_motion_plan.duplicate(true)
+
 	miss_window = new_miss_window
 	lane = new_lane
-	hit_time = new_hit_time
+
+	hit_time = float(
+		motion_plan["hit_time"]
+	)
 
 	spawn_time = float(
 		motion_plan["spawn_time"]
 	)
 
-	approach_time = hit_time - spawn_time
+	approach_time = (
+		hit_time - spawn_time
+	)
 
 	was_judged = false
 	is_active = false

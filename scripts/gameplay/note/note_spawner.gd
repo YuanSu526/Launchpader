@@ -67,119 +67,23 @@ func get_current_gameplay_time() -> float:
 	return gameplay_clock.get_gameplay_time()
 
 
-func get_approach_time(lane: int) -> float:
-	if note_motion_controller == null:
-		push_error(
-			"NoteSpawner: Note Motion Controller has not been assigned."
-		)
-		return 0.0
-
-	var lane_markers: Dictionary = get_lane_markers(lane)
+func get_travel_displacement(
+	lane: int
+) -> float:
+	var lane_markers: Dictionary = get_lane_markers(
+		lane
+	)
 
 	if lane_markers.is_empty():
 		return 0.0
 
-	var spawn_marker: Marker3D = lane_markers["spawn_marker"]
-	var target_marker: Marker3D = lane_markers["target_marker"]
-
-	var travel_displacement: float = (
-		spawn_marker.global_position.distance_to(
-			target_marker.global_position
-		)
+	var spawn_marker: Marker3D = (
+		lane_markers["spawn_marker"]
 	)
 
-	return note_motion_controller.get_approach_time(
-		travel_displacement
+	var target_marker: Marker3D = (
+		lane_markers["target_marker"]
 	)
-
-
-func spawn_note(lane: int) -> void:
-	if not validate_references():
-		return
-
-	if not gameplay_clock.can_process_gameplay():
-		return
-
-	var lane_markers: Dictionary = get_lane_markers(lane)
-
-	if lane_markers.is_empty():
-		return
-
-	var spawn_marker: Marker3D = lane_markers["spawn_marker"]
-	var target_marker: Marker3D = lane_markers["target_marker"]
-
-	var travel_displacement: float = (
-		spawn_marker.global_position.distance_to(
-			target_marker.global_position
-		)
-	)
-
-	var approach_time: float = (
-		note_motion_controller.get_approach_time(
-			travel_displacement
-		)
-	)
-
-	if approach_time <= 0.0:
-		push_error(
-			"NoteSpawner: Could not calculate a valid Approach Time."
-		)
-		return
-
-	var hit_time: float = (
-		get_current_gameplay_time()
-		+ approach_time
-	)
-
-	spawn_note_at_hit_time(
-		lane,
-		hit_time
-	)
-
-
-func spawn_note_at_hit_time(
-	lane: int,
-	hit_time: float
-) -> void:
-	if not validate_references():
-		return
-
-	if not gameplay_clock.can_process_gameplay():
-		return
-
-	if lane < 0 or lane > 15:
-		push_error(
-			"NoteSpawner: Lane must be between 0 and 15."
-		)
-		return
-
-	if hit_time < 0.0:
-		push_error(
-			"NoteSpawner: Hit Time cannot be negative."
-		)
-		return
-
-	var current_time: float = get_current_gameplay_time()
-
-	if current_time > hit_time + NoteJudge.BAD_WINDOW:
-		push_warning(
-			"NoteSpawner: Refused to spawn an expired note. "
-			+ "Lane: %d, Hit time: %.3f, Current time: %.3f"
-			% [
-				lane,
-				hit_time,
-				current_time
-			]
-		)
-		return
-
-	var lane_markers: Dictionary = get_lane_markers(lane)
-
-	if lane_markers.is_empty():
-		return
-
-	var spawn_marker: Marker3D = lane_markers["spawn_marker"]
-	var target_marker: Marker3D = lane_markers["target_marker"]
 
 	var travel_displacement: float = (
 		spawn_marker.global_position.distance_to(
@@ -194,18 +98,97 @@ func spawn_note_at_hit_time(
 				+ "must be greater than 0."
 			)
 		)
+		return 0.0
+
+	return travel_displacement
+
+
+# Runtime entry point. ChartPlayer passes a fully compiled Motion Plan.
+# NoteSpawner does not parse Anchors or authored speed_scale Segments.
+func spawn_note_from_motion_plan(
+	lane: int,
+	motion_plan: Dictionary
+) -> void:
+	if not validate_references():
 		return
 
-	var motion_plan: Dictionary = (
-		note_motion_controller.build_default_motion_plan(
-			hit_time,
-			travel_displacement
+	if not gameplay_clock.can_process_gameplay():
+		return
+
+	if lane < 0 or lane > 15:
+		push_error(
+			"NoteSpawner: Lane must be between 0 and 15."
 		)
-	)
+		return
 
 	if motion_plan.is_empty():
 		push_error(
-			"NoteSpawner: Could not build a valid Motion Plan."
+			"NoteSpawner: Motion Plan cannot be empty."
+		)
+		return
+
+	var lane_markers: Dictionary = get_lane_markers(
+		lane
+	)
+
+	if lane_markers.is_empty():
+		return
+
+	var spawn_marker: Marker3D = (
+		lane_markers["spawn_marker"]
+	)
+
+	var target_marker: Marker3D = (
+		lane_markers["target_marker"]
+	)
+
+	var travel_displacement: float = (
+		get_travel_displacement(lane)
+	)
+
+	if travel_displacement <= 0.0:
+		return
+
+	# Validate the runtime structure before reading required keys.
+	if not note_motion_controller.validate_motion_plan(
+		motion_plan
+	):
+		push_error(
+			"NoteSpawner: Motion Plan is invalid."
+		)
+		return
+
+	var hit_time: float = float(
+		motion_plan["hit_time"]
+	)
+
+	# This repeats structural validation and also checks lane consistency.
+	if not note_motion_controller.validate_motion_plan_for_note(
+		motion_plan,
+		hit_time,
+		travel_displacement
+	):
+		push_error(
+			(
+				"NoteSpawner: Motion Plan does not match "
+				+ "the requested lane."
+			)
+		)
+		return
+
+	var current_time: float = (
+		get_current_gameplay_time()
+	)
+
+	if current_time > hit_time + NoteJudge.BAD_WINDOW:
+		push_warning(
+			"NoteSpawner: Refused to spawn an expired note. "
+			+ "Lane: %d, Hit time: %.3f, Current time: %.3f"
+			% [
+				lane,
+				hit_time,
+				current_time
+			]
 		)
 		return
 
@@ -213,7 +196,10 @@ func spawn_note_at_hit_time(
 
 	if note == null:
 		push_error(
-			"NoteSpawner: Note scene root must use the MovingNote script."
+			(
+				"NoteSpawner: Note scene root must use "
+				+ "the MovingNote script."
+			)
 		)
 		return
 
@@ -226,8 +212,7 @@ func spawn_note_at_hit_time(
 		target_marker,
 		motion_plan,
 		NoteJudge.BAD_WINDOW,
-		lane,
-		hit_time
+		lane
 	)
 
 	if not setup_succeeded:
@@ -238,11 +223,8 @@ func spawn_note_at_hit_time(
 		motion_plan["spawn_time"]
 	)
 
-	var approach_time: float = (
-		hit_time - spawn_time
-	)
-
 	var segments: Array = motion_plan["segments"]
+	var teleports: Array = motion_plan.get("teleports", [])
 
 	print(
 		"Spawned note on lane ",
@@ -250,17 +232,21 @@ func spawn_note_at_hit_time(
 		". Spawn time: ",
 		spawn_time,
 		", Approach time: ",
-		approach_time,
+		hit_time - spawn_time,
 		", Hit time: ",
 		hit_time,
 		", Segment count: ",
 		segments.size(),
+		", Teleport count: ",
+		teleports.size(),
 		", Miss window: ",
 		NoteJudge.BAD_WINDOW
 	)
 
 
-func get_lane_markers(lane: int) -> Dictionary:
+func get_lane_markers(
+	lane: int
+) -> Dictionary:
 	if spawn_points_root == null:
 		push_error(
 			"NoteSpawner: Spawn Points Root has not been assigned."
@@ -279,8 +265,13 @@ func get_lane_markers(lane: int) -> Dictionary:
 		)
 		return {}
 
-	var spawn_name: String = "Spawn%02d" % lane
-	var target_name: String = "Target%02d" % lane
+	var spawn_name: String = (
+		"Spawn%02d" % lane
+	)
+
+	var target_name: String = (
+		"Target%02d" % lane
+	)
 
 	var spawn_marker := (
 		spawn_points_root.get_node_or_null(
