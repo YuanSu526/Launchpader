@@ -4,13 +4,14 @@
 [ext_resource type="Script" uid="uid://bxwtco4c7ru2b" path="res://scripts/cell_input_controller.gd" id="2_2p25t"]
 [ext_resource type="Script" uid="uid://bj6dcqoye611v" path="res://scripts/development_aligns/note_targets_align.gd.gd" id="3_2p25t"]
 [ext_resource type="Script" uid="uid://1bxycel7o324" path="res://scripts/development_aligns/note_spawnpoints_align.gd" id="4_m3hu3"]
-[ext_resource type="PackedScene" uid="uid://vbyxjcwh6xin" path="res://scenes/notes/test_note.tscn" id="6_0w2j2"]
 [ext_resource type="Script" uid="uid://bd61et5d7aeji" path="res://scripts/music_player.gd" id="7_gh441"]
 [ext_resource type="AudioStream" uid="uid://b1n1866kw4fry" path="res://assets/audio/Megalovania.mp3" id="7_pa1on"]
 [ext_resource type="Script" uid="uid://cehggb4bqhaj0" path="res://scripts/gameplay_clock.gd" id="9_elju3"]
 [ext_resource type="Script" uid="uid://do4bflxrur7ue" path="res://scripts/chart_player.gd" id="10_bhb63"]
+[ext_resource type="PackedScene" uid="uid://vbyxjcwh6xin" path="res://scenes/notes/test_note.tscn" id="10_i6m2i"]
 [ext_resource type="Script" uid="uid://dy7b8ivh4oiq3" path="res://scripts/note_spawner.gd" id="10_lb4ud"]
 [ext_resource type="Script" uid="uid://cyo6yu5qvt0wv" path="res://scripts/note_judge.gd" id="12_i6m2i"]
+[ext_resource type="Script" uid="uid://d1to67uy0xs77" path="res://scripts/note_motion_controller.gd" id="12_td3fc"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_elxb5"]
 transparency = 1
@@ -243,17 +244,21 @@ script = ExtResource("10_bhb63")
 gameplay_clock = NodePath("../GameplayClock")
 note_spawner = NodePath("../NoteSpawner")
 
-[node name="NoteSpawner" type="Node" parent="." unique_id=1762482962 node_paths=PackedStringArray("gameplay_clock", "notes_root", "spawn_points_root", "targets_root")]
+[node name="NoteSpawner" type="Node" parent="." unique_id=1762482962 node_paths=PackedStringArray("gameplay_clock", "note_motion_controller", "notes_root", "spawn_points_root", "targets_root")]
 script = ExtResource("10_lb4ud")
 gameplay_clock = NodePath("../GameplayClock")
+note_motion_controller = NodePath("../NoteMotionController")
 notes_root = NodePath("../Tunnel/Notes")
 spawn_points_root = NodePath("../Tunnel/NoteSpawnpoints")
 targets_root = NodePath("../Tunnel/NoteTargets")
-note_scene = ExtResource("6_0w2j2")
+note_scene = ExtResource("10_i6m2i")
 
 [node name="NoteJudge" type="Node" parent="." unique_id=326141664 node_paths=PackedStringArray("gameplay_clock", "notes_root")]
 script = ExtResource("12_i6m2i")
 gameplay_clock = NodePath("../GameplayClock")
 notes_root = NodePath("../Tunnel/Notes")
+
+[node name="NoteMotionController" type="Node" parent="." unique_id=987229136]
+script = ExtResource("12_td3fc")
 
 [node name="GameplayState" type="Node" parent="." unique_id=870090017]
