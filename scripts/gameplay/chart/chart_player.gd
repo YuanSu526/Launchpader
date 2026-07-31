@@ -10,6 +10,8 @@ extends Node
 @export_category("Testing")
 @export var use_test_chart: bool = true
 @export var print_spawn_events: bool = true
+@export var test_chart_script: Script
+
 
 @export_category("Chart Timing")
 @export var chart_offset: float = 0.0
@@ -18,10 +20,6 @@ var chart_events: Array[Dictionary] = []
 var next_event_index: int = 0
 var is_chart_loaded: bool = false
 
-const MotionFeatureTestChart: Script = preload(
-	"res://scripts/development/test_charts/"
-	+ "motion_feature_test_chart.gd"
-)
 
 func _ready() -> void:
 	if not validate_references():
@@ -70,9 +68,44 @@ func validate_references() -> bool:
 	return true
 
 func load_test_chart() -> void:
-	var raw_events: Array[Dictionary] = (
-		MotionFeatureTestChart.build_events()
+	if test_chart_script == null:
+		push_error(
+			"ChartPlayer: Test Chart Script has not been assigned."
+		)
+		return
+
+	if not test_chart_script.has_method("get_chart_events"):
+		push_error(
+			(
+				"ChartPlayer: Test Chart Script must provide "
+				+ "get_chart_events()."
+			)
+		)
+		return
+
+	var raw_events_value: Variant = (
+		test_chart_script.call("get_chart_events")
 	)
+
+	if not (raw_events_value is Array):
+		push_error(
+			"ChartPlayer: get_chart_events() must return an Array."
+		)
+		return
+
+	var raw_events: Array[Dictionary] = []
+
+	for event_value: Variant in raw_events_value:
+		if not (event_value is Dictionary):
+			push_error(
+				(
+					"ChartPlayer: Test chart contains "
+					+ "a non-Dictionary event."
+				)
+			)
+			return
+
+		raw_events.append(event_value)
 
 	if not load_chart_events(raw_events):
 		return
@@ -83,10 +116,25 @@ func load_test_chart() -> void:
 		" test chart events."
 	)
 
-
 func load_chart_events(
 	raw_events: Array[Dictionary]
 ) -> bool:
+	if not is_finite(chart_offset):
+		push_error(
+			"ChartPlayer: Chart Offset must be finite."
+		)
+		return false
+
+	var speed_was_already_locked: bool = (
+		note_motion_controller.is_base_note_speed_locked()
+	)
+
+	if not note_motion_controller.lock_base_note_speed():
+		push_error(
+			"ChartPlayer: Could not lock Base Note Speed."
+		)
+		return false
+
 	var prepared_events: Array[Dictionary] = []
 
 	for event_index: int in range(raw_events.size()):
@@ -103,6 +151,10 @@ func load_chart_events(
 			chart_events.clear()
 			next_event_index = 0
 			is_chart_loaded = false
+
+			if not speed_was_already_locked:
+				note_motion_controller.unlock_base_note_speed()
+
 			return false
 
 		prepared_events.append(prepared_event)
@@ -112,7 +164,23 @@ func load_chart_events(
 
 	next_event_index = 0
 	is_chart_loaded = true
+
+	print(
+		"ChartPlayer: Loaded chart with locked Base Note Speed ",
+		note_motion_controller.get_active_base_note_speed(),
+		"."
+	)
 	return true
+
+
+func unload_chart() -> void:
+	chart_events.clear()
+	next_event_index = 0
+	is_chart_loaded = false
+
+	note_motion_controller.unlock_base_note_speed()
+
+	print("ChartPlayer: Chart unloaded.")
 
 
 # Convenience helper for code-created chart events.
@@ -156,16 +224,24 @@ func prepare_note_event(
 
 	var lane_value: Variant = raw_event["lane"]
 
-	if not (
-		lane_value is int
-		or lane_value is float
-	):
+	if not is_finite_numeric_value(lane_value):
 		push_error(
-			"ChartPlayer: Note Event lane must be numeric."
+			"ChartPlayer: Note Event lane must be finite and numeric."
 		)
 		return {}
 
-	var lane: int = int(lane_value)
+	var lane_float: float = float(lane_value)
+
+	if not is_equal_approx(
+		lane_float,
+		roundf(lane_float)
+	):
+		push_error(
+			"ChartPlayer: Note Event lane must be a whole number."
+		)
+		return {}
+
+	var lane: int = int(lane_float)
 
 	if lane < 0 or lane > 15:
 		push_error(
@@ -190,12 +266,12 @@ func prepare_note_event(
 	if has_chart_time:
 		var chart_time_value: Variant = raw_event["chart_time"]
 
-		if not (
-			chart_time_value is int
-			or chart_time_value is float
-		):
+		if not is_finite_numeric_value(chart_time_value):
 			push_error(
-				"ChartPlayer: Note Event chart_time must be numeric."
+				(
+					"ChartPlayer: Note Event chart_time "
+					+ "must be finite and numeric."
+				)
 			)
 			return {}
 
@@ -203,15 +279,24 @@ func prepare_note_event(
 		hit_time = chart_time + chart_offset
 		authored_time_offset = chart_offset
 
+		if not is_finite(hit_time):
+			push_error(
+				(
+					"ChartPlayer: Calculated Hit Time must be finite. "
+					+ "Check chart_time and chart_offset."
+				)
+			)
+			return {}
+
 		if has_hit_time:
 			var provided_hit_time_value: Variant = raw_event["hit_time"]
 
-			if not (
-				provided_hit_time_value is int
-				or provided_hit_time_value is float
-			):
+			if not is_finite_numeric_value(provided_hit_time_value):
 				push_error(
-					"ChartPlayer: Note Event hit_time must be numeric."
+					(
+						"ChartPlayer: Note Event hit_time "
+						+ "must be finite and numeric."
+					)
 				)
 				return {}
 
@@ -229,12 +314,12 @@ func prepare_note_event(
 	else:
 		var hit_time_value: Variant = raw_event["hit_time"]
 
-		if not (
-			hit_time_value is int
-			or hit_time_value is float
-		):
+		if not is_finite_numeric_value(hit_time_value):
 			push_error(
-				"ChartPlayer: Note Event hit_time must be numeric."
+				(
+					"ChartPlayer: Note Event hit_time "
+					+ "must be finite and numeric."
+				)
 			)
 			return {}
 
@@ -249,6 +334,16 @@ func prepare_note_event(
 	var travel_displacement: float = (
 		note_spawner.get_travel_displacement(lane)
 	)
+
+	if not is_finite(travel_displacement):
+		push_error(
+			(
+				"ChartPlayer: Travel Displacement for lane %d "
+				+ "must be finite."
+			)
+			% lane
+		)
+		return {}
 
 	if travel_displacement <= 0.0:
 		push_error(
@@ -306,19 +401,157 @@ func prepare_note_event(
 			)
 			return {}
 
+	if not runtime_motion_plan.has("spawn_time"):
+		push_error(
+			"ChartPlayer: Runtime Motion Plan is missing spawn_time."
+		)
+		return {}
+
+	var spawn_time_value: Variant = runtime_motion_plan["spawn_time"]
+
+	if not is_finite_numeric_value(spawn_time_value):
+		push_error(
+			(
+				"ChartPlayer: Compiled spawn_time "
+				+ "must be finite and numeric."
+			)
+		)
+		return {}
+
+	var spawn_time: float = float(spawn_time_value)
+
+	warn_if_motion_plan_leaves_standard_range(
+		runtime_motion_plan,
+		lane,
+		hit_time
+	)
+
+	var earliest_supported_time: float = -gameplay_clock.lead_in_time
+
+	if (
+		spawn_time < earliest_supported_time
+		and not is_equal_approx(
+			spawn_time,
+			earliest_supported_time
+		)
+	):
+		push_warning(
+			(
+				"ChartPlayer: Note spawns before the supported "
+				+ "lead-in range. Lane: %d, Spawn time: %.3f, "
+				+ "Hit time: %.3f, Earliest supported time: %.3f. "
+				+ "The note will still load, but it will be "
+				+ "spawned late when gameplay begins."
+			)
+			% [
+				lane,
+				spawn_time,
+				hit_time,
+				earliest_supported_time
+			]
+		)
+
 	var prepared_event: Dictionary = raw_event.duplicate(true)
 
 	prepared_event["lane"] = lane
 	prepared_event["hit_time"] = hit_time
-	prepared_event["spawn_time"] = float(
-		runtime_motion_plan["spawn_time"]
-	)
+	prepared_event["spawn_time"] = spawn_time
 	prepared_event["motion_plan"] = runtime_motion_plan
 
 	if not prepared_event.has("note_type"):
 		prepared_event["note_type"] = "tap"
 
 	return prepared_event
+
+
+# Leaving the standard progress range is legal. This warning covers only the
+# compiled pre-hit path, not the temporary +1.0 Base Speed post-hit movement.
+func warn_if_motion_plan_leaves_standard_range(
+	motion_plan: Dictionary,
+	lane: int,
+	hit_time: float
+) -> void:
+	var travel_displacement: float = float(
+		motion_plan["travel_displacement"]
+	)
+	var minimum_displacement: float = INF
+	var maximum_displacement: float = -INF
+	var segments: Array = motion_plan["segments"]
+	var teleports: Array = motion_plan.get("teleports", [])
+
+	for segment_value: Variant in segments:
+		var segment: Dictionary = segment_value
+		var start_displacement: float = float(
+			segment["start_displacement"]
+		)
+		var duration: float = (
+			float(segment["end_time"])
+			- float(segment["start_time"])
+		)
+		var end_displacement: float = (
+			start_displacement
+			+ float(segment["velocity"]) * duration
+		)
+
+		minimum_displacement = minf(
+			minimum_displacement,
+			minf(start_displacement, end_displacement)
+		)
+		maximum_displacement = maxf(
+			maximum_displacement,
+			maxf(start_displacement, end_displacement)
+		)
+
+	for teleport_value: Variant in teleports:
+		var teleport: Dictionary = teleport_value
+		var before_displacement: float = float(
+			teleport["resolved_before_displacement"]
+		)
+		var after_displacement: float = float(
+			teleport["resolved_after_displacement"]
+		)
+
+		minimum_displacement = minf(
+			minimum_displacement,
+			minf(before_displacement, after_displacement)
+		)
+		maximum_displacement = maxf(
+			maximum_displacement,
+			maxf(before_displacement, after_displacement)
+		)
+
+	if minimum_displacement < -NoteMotionValidator.POSITION_EPSILON:
+		push_warning(
+			(
+				"ChartPlayer: Note travels behind the Spawn Point "
+				+ "(progress < 0.0). Lane: %d, Hit time: %.3f, "
+				+ "Minimum progress: %.6f. This is legal and "
+				+ "the note will still load."
+			)
+			% [
+				lane,
+				hit_time,
+				minimum_displacement / travel_displacement
+			]
+		)
+
+	if (
+		maximum_displacement
+		> travel_displacement + NoteMotionValidator.POSITION_EPSILON
+	):
+		push_warning(
+			(
+				"ChartPlayer: Note travels beyond the Judgment Point "
+				+ "(progress > 1.0). Lane: %d, Hit time: %.3f, "
+				+ "Maximum progress: %.6f. This is legal and "
+				+ "the note will still load."
+			)
+			% [
+				lane,
+				hit_time,
+				maximum_displacement / travel_displacement
+			]
+		)
 
 
 func sort_chart_events() -> void:
@@ -440,7 +673,24 @@ func is_valid_note_event(
 		if not event.has(key):
 			return false
 
-	var lane: int = int(event["lane"])
+	if not is_finite_numeric_value(event["lane"]):
+		return false
+
+	if not is_finite_numeric_value(event["hit_time"]):
+		return false
+
+	if not is_finite_numeric_value(event["spawn_time"]):
+		return false
+
+	var lane_float: float = float(event["lane"])
+
+	if not is_equal_approx(
+		lane_float,
+		roundf(lane_float)
+	):
+		return false
+
+	var lane: int = int(lane_float)
 	var hit_time: float = float(event["hit_time"])
 	var spawn_time: float = float(event["spawn_time"])
 	var motion_plan_value: Variant = event["motion_plan"]
@@ -463,6 +713,12 @@ func is_valid_note_event(
 		return false
 
 	if not motion_plan.has("spawn_time"):
+		return false
+
+	if not is_finite_numeric_value(motion_plan["hit_time"]):
+		return false
+
+	if not is_finite_numeric_value(motion_plan["spawn_time"]):
 		return false
 
 	if not is_equal_approx(
@@ -504,3 +760,15 @@ func _on_clock_stopped() -> void:
 
 func _on_clock_finished() -> void:
 	print("ChartPlayer: Music finished.")
+
+
+func is_finite_numeric_value(
+	value: Variant
+) -> bool:
+	if not (
+		value is int
+		or value is float
+	):
+		return false
+
+	return is_finite(float(value))

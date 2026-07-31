@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://bd61et5d7aeji" path="res://scripts/gameplay/timing/music_player.gd" id="7_gh441"]
 [ext_resource type="AudioStream" uid="uid://b1n1866kw4fry" path="res://assets/audio/Megalovania.mp3" id="7_pa1on"]
 [ext_resource type="Script" uid="uid://cehggb4bqhaj0" path="res://scripts/gameplay/timing/gameplay_clock.gd" id="9_elju3"]
+[ext_resource type="Script" uid="uid://1ksilbfjf3c4" path="res://scripts/development/test_charts/04_spawn_by_first_boundary_teleport.gd" id="9_td3fc"]
 [ext_resource type="Script" uid="uid://do4bflxrur7ue" path="res://scripts/gameplay/chart/chart_player.gd" id="10_bhb63"]
 [ext_resource type="PackedScene" uid="uid://vbyxjcwh6xin" path="res://scenes/notes/test_note.tscn" id="10_i6m2i"]
 [ext_resource type="Script" uid="uid://dy7b8ivh4oiq3" path="res://scripts/gameplay/note/note_spawner.gd" id="10_lb4ud"]
@@ -244,6 +245,7 @@ script = ExtResource("10_bhb63")
 gameplay_clock = NodePath("../GameplayClock")
 note_spawner = NodePath("../NoteSpawner")
 note_motion_controller = NodePath("../NoteMotionController")
+test_chart_script = ExtResource("9_td3fc")
 
 [node name="NoteSpawner" type="Node" parent="." unique_id=1762482962 node_paths=PackedStringArray("gameplay_clock", "note_motion_controller", "notes_root", "spawn_points_root", "targets_root")]
 script = ExtResource("10_lb4ud")

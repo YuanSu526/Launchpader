@@ -23,7 +23,7 @@ func start_music(from_position: float = 0.0) -> bool:
 	stream_paused = false
 	play(safe_position)
 
-	if not playing:
+	if not has_stream_playback():
 		push_error("MusicPlayer: Music failed to start.")
 		return false
 
@@ -31,24 +31,28 @@ func start_music(from_position: float = 0.0) -> bool:
 	return true
 
 
-func pause_music() -> void:
-	if not playing or stream_paused:
-		return
+func pause_music() -> bool:
+	if not has_stream_playback() or stream_paused:
+		return false
 
 	stream_paused = true
 	music_paused.emit()
+	return true
 
 
-func resume_music() -> void:
-	if not playing or not stream_paused:
-		return
+func resume_music() -> bool:
+	# `playing` is not a reliable way to detect a paused playback.
+	# Godot provides has_stream_playback() specifically for this case.
+	if not has_stream_playback() or not stream_paused:
+		return false
 
 	stream_paused = false
 	music_resumed.emit()
+	return true
 
 
 func stop_music() -> void:
-	var had_active_playback: bool = playing or stream_paused
+	var had_active_playback: bool = has_stream_playback()
 
 	stop()
 	stream_paused = false
@@ -58,10 +62,14 @@ func stop_music() -> void:
 
 
 func get_raw_playback_time() -> float:
-	if not playing:
+	if not has_stream_playback():
 		return 0.0
 
 	return get_playback_position()
+
+
+func has_active_playback() -> bool:
+	return has_stream_playback()
 
 
 func _on_finished() -> void:

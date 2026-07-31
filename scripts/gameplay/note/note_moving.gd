@@ -152,6 +152,9 @@ func _process(_delta: float) -> void:
 	if gameplay_clock == null:
 		return
 
+	if not gameplay_clock.can_process_gameplay():
+		return
+
 	update_position()
 
 	var current_time: float = (

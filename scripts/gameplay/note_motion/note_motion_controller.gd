@@ -8,6 +8,9 @@ extends Node
 var base_note_speed: float = 12.0
 
 
+var _locked_base_note_speed: float = 0.0
+var _is_base_note_speed_locked: bool = false
+
 var _compiler: NoteMotionCompiler
 var _validator: NoteMotionValidator
 
@@ -19,14 +22,55 @@ func _init() -> void:
 func _ready() -> void:
 	validate_settings()
 
+func lock_base_note_speed() -> bool:
+	if _is_base_note_speed_locked:
+		return true
+
+	if not validate_settings():
+		return false
+
+	_locked_base_note_speed = base_note_speed
+	_is_base_note_speed_locked = true
+
+	print(
+		"NoteMotionController: Locked Base Note Speed at ",
+		_locked_base_note_speed,
+		"."
+	)
+	return true
+
+
+func unlock_base_note_speed() -> void:
+	if not _is_base_note_speed_locked:
+		return
+
+	_is_base_note_speed_locked = false
+	_locked_base_note_speed = 0.0
+
+	print("NoteMotionController: Unlocked Base Note Speed.")
+
+
+func is_base_note_speed_locked() -> bool:
+	return _is_base_note_speed_locked
+
+
+func get_active_base_note_speed() -> float:
+	if _is_base_note_speed_locked:
+		return _locked_base_note_speed
+
+	return base_note_speed
+
+
 func validate_settings() -> bool:
-	if not is_finite(base_note_speed):
+	var active_base_note_speed: float = get_active_base_note_speed()
+
+	if not is_finite(active_base_note_speed):
 		push_error(
 			"NoteMotionController: Base Note Speed must be finite."
 		)
 		return false
 
-	if base_note_speed <= 0.0:
+	if active_base_note_speed <= 0.0:
 		push_error(
 			"NoteMotionController: Base Note Speed must be greater than 0."
 		)
@@ -60,7 +104,7 @@ func get_approach_time(
 		)
 		return 0.0
 
-	return travel_displacement / base_note_speed
+	return travel_displacement / get_active_base_note_speed()
 
 func build_default_motion_plan(
 	hit_time: float,
@@ -115,7 +159,7 @@ func build_default_motion_plan(
 		"start_time": spawn_time,
 		"end_time": hit_time,
 		"start_displacement": 0.0,
-		"velocity": base_note_speed,
+		"velocity": get_active_base_note_speed(),
 		"speed_scale": 1.0
 	}
 
@@ -137,7 +181,7 @@ func build_default_motion_plan(
 
 	if not _validator.validate_motion_plan(
 		motion_plan,
-		base_note_speed
+		get_active_base_note_speed()
 	):
 		push_error(
 			(
@@ -197,7 +241,7 @@ func compile_authored_motion_plan(
 		authored_motion_plan,
 		hit_time,
 		travel_displacement,
-		base_note_speed,
+		get_active_base_note_speed(),
 		time_offset
 	)
 
@@ -265,7 +309,7 @@ func get_note_displacement(
 	if current_time >= hit_time:
 		return (
 			travel_displacement
-			+ base_note_speed * (current_time - hit_time)
+			+ get_active_base_note_speed() * (current_time - hit_time)
 		)
 
 	var segments: Array = motion_plan["segments"]
@@ -310,7 +354,7 @@ func validate_motion_plan(
 ) -> bool:
 	return _validator.validate_motion_plan(
 		motion_plan,
-		base_note_speed
+		get_active_base_note_speed()
 	)
 
 func validate_motion_plan_for_note(
@@ -322,5 +366,5 @@ func validate_motion_plan_for_note(
 		motion_plan,
 		expected_hit_time,
 		expected_travel_displacement,
-		base_note_speed
+		get_active_base_note_speed()
 	)
