@@ -12,6 +12,9 @@ signal clock_finished
 @export_category("References")
 @export var music_player: MusicPlayer
 
+@export_category("Testing")
+@export var auto_start_gameplay: bool = true
+
 @export_category("Timing")
 @export var compensate_output_latency: bool = true
 @export_range(0.0, 10.0, 0.1)
@@ -35,8 +38,9 @@ func _ready() -> void:
 		return
 
 	music_player.music_finished.connect(_on_music_finished)
-	
-	start_gameplay()
+
+	if auto_start_gameplay:
+		start_gameplay()
 
 
 func _process(delta: float) -> void:

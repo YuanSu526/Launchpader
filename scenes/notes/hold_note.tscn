@@ -1,24 +1,44 @@
 [gd_scene format=3 uid="uid://ksjyu0xc4v36"]
 
-[ext_resource type="Material" uid="uid://7ok4e2fkwxey" path="res://assets/materials/note_orange_material.tres" id="1_ygu74"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_81oph"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.6666667, 0, 0.6862745)
+
+[sub_resource type="BoxMesh" id="BoxMesh_71ly2"]
+resource_local_to_scene = true
+size = Vector3(0.1, 1.6, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ygu74"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.6666667, 0, 0.6862745)
 
 [sub_resource type="BoxMesh" id="BoxMesh_81oph"]
+resource_local_to_scene = true
+size = Vector3(0.1, 1.6, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_71ly2"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.6666667, 0, 0.6862745)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ygu74"]
+resource_local_to_scene = true
+size = Vector3(1.9, 1.6, 1.6)
 
 [node name="HoldNote" type="Node3D" unique_id=1781373193]
 
 [node name="HeadVisual" type="MeshInstance3D" parent="." unique_id=1035534466]
-transform = Transform3D(0.1, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 1, 0, 0)
-material_override = ExtResource("1_ygu74")
-mesh = SubResource("BoxMesh_81oph")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
+material_override = SubResource("StandardMaterial3D_81oph")
+mesh = SubResource("BoxMesh_71ly2")
 
 [node name="TailVisual" type="MeshInstance3D" parent="." unique_id=307147891]
-transform = Transform3D(0.1, 0, 0, 0, 1.6, 0, 0, 0, 1.6, -1, 0, 0)
-material_override = ExtResource("1_ygu74")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0)
+material_override = SubResource("StandardMaterial3D_ygu74")
 mesh = SubResource("BoxMesh_81oph")
 
 [node name="BodyVisual" type="MeshInstance3D" parent="." unique_id=435233220]
-transform = Transform3D(1.9, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 0, 0)
-material_override = ExtResource("1_ygu74")
+material_override = SubResource("StandardMaterial3D_71ly2")
 mesh = SubResource("BoxMesh_ygu74")
