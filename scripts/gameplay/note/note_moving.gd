@@ -186,6 +186,11 @@ func update_position() -> void:
 		)
 	)
 
+	# Spawn Point is the entrance to the visible tunnel.
+	# Keep evaluating motion while hidden so a reversing note can
+	# automatically become visible again when it returns to progress >= 0.
+	visible = progress >= 0.0
+
 	global_position = (
 		spawn_position
 		+ (

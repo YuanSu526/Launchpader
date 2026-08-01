@@ -14,22 +14,22 @@ extends RefCounted
 # greater than 2 base-speed-seconds.
 
 const CHART_EVENTS: Array[Dictionary] = [
-    {
-        "lane": 1,
-        "chart_time": 2.0,
-        "note_type": "tap",
-        "motion_plan": {
-            "anchors": [
-                {"time": 0.0, "base_speed_seconds": -2.0}
-            ],
-            "teleports": [],
-            "segments": [
-                {"start_time": 0.0, "end_time": 2.0, "speed_scale": 1.0}
-            ]
-        }
-    }
+	{
+		"lane": 1,
+		"chart_time": 2.0,
+		"note_type": "tap",
+		"motion_plan": {
+			"anchors": [
+				{"time": 0.0, "base_speed_seconds": -2.0}
+			],
+			"teleports": [],
+			"segments": [
+				{"start_time": 0.0, "end_time": 2.0, "speed_scale": 1.0}
+			]
+		}
+	}
 ]
 
 
 static func get_chart_events() -> Array[Dictionary]:
-    return CHART_EVENTS.duplicate(true)
+	return CHART_EVENTS.duplicate(true)

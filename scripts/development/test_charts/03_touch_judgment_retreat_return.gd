@@ -12,27 +12,27 @@ extends RefCounted
 # 6.25: Hit Time / judgment surface
 
 const CHART_EVENTS: Array[Dictionary] = [
-    {
-        "lane": 2,
-        "chart_time": 6.25,
-        "note_type": "tap",
-        "motion_plan": {
-            "anchors": [
-                {"time": 4.0, "base_speed_seconds": 0.0},
-                {"time": 4.5, "base_speed_seconds": 0.0},
-                {"time": 5.25, "base_speed_seconds": -1.5}
-            ],
-            "teleports": [],
-            "segments": [
-                {"start_time": 2.0, "end_time": 4.0, "speed_scale": 1.0},
-                {"start_time": 4.0, "end_time": 4.5, "speed_scale": 0.0},
-                {"start_time": 4.5, "end_time": 5.25, "speed_scale": -2.0},
-                {"start_time": 5.25, "end_time": 6.25, "speed_scale": 1.5}
-            ]
-        }
-    }
+	{
+		"lane": 2,
+		"chart_time": 6.25,
+		"note_type": "tap",
+		"motion_plan": {
+			"anchors": [
+				{"time": 4.0, "base_speed_seconds": 0.0},
+				{"time": 4.5, "base_speed_seconds": 0.0},
+				{"time": 5.25, "base_speed_seconds": -1.5}
+			],
+			"teleports": [],
+			"segments": [
+				{"start_time": 2.0, "end_time": 4.0, "speed_scale": 1.0},
+				{"start_time": 4.0, "end_time": 4.5, "speed_scale": 0.0},
+				{"start_time": 4.5, "end_time": 5.25, "speed_scale": -2.0},
+				{"start_time": 5.25, "end_time": 6.25, "speed_scale": 1.5}
+			]
+		}
+	}
 ]
 
 
 static func get_chart_events() -> Array[Dictionary]:
-    return CHART_EVENTS.duplicate(true)
+	return CHART_EVENTS.duplicate(true)
