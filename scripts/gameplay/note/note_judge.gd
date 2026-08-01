@@ -14,6 +14,10 @@ const BAD_WINDOW: float = 0.15
 # Pressing within this outer window gives a Bad judgment.
 
 
+# Intentionally judges the earliest still-judgeable note on the lane.
+# It does not select the note with the smallest absolute timing error.
+# This preserves ordered stream judgment for dense same-lane patterns.
+
 @export_category("References")
 @export var gameplay_clock: GameplayClock
 @export var notes_root: Node3D
