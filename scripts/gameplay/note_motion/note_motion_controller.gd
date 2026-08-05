@@ -4,8 +4,10 @@ extends Node
 
 @export_category("Base Motion")
 
-@export_range(0.5, 30.0, 0.5)
-var base_note_speed: float = 12.0
+const WORLD_SPEED_MULTIPLIER: float = 3.0
+
+@export_range(1.0, 15.0, 0.1)
+var base_note_speed: float = 4.0
 
 
 var _locked_base_note_speed: float = 0.0
@@ -29,7 +31,9 @@ func lock_base_note_speed() -> bool:
 	if not validate_settings():
 		return false
 
-	_locked_base_note_speed = base_note_speed
+	_locked_base_note_speed = (
+		base_note_speed * WORLD_SPEED_MULTIPLIER - 1
+	)
 	_is_base_note_speed_locked = true
 
 	print(
@@ -58,7 +62,7 @@ func get_active_base_note_speed() -> float:
 	if _is_base_note_speed_locked:
 		return _locked_base_note_speed
 
-	return base_note_speed
+	return base_note_speed * WORLD_SPEED_MULTIPLIER - 1
 
 
 func validate_settings() -> bool:

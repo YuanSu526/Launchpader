@@ -21,6 +21,9 @@ var spawn_time: float = 0.0
 var is_active: bool = false
 var was_judged: bool = false
 
+var fade_material: StandardMaterial3D
+var original_material_alpha: float = 1.0
+
 
 func setup(
 	new_gameplay_clock: GameplayClock,
@@ -115,6 +118,9 @@ func setup(
 		)
 		return false
 
+	if not _ensure_fade_material():
+		return false
+
 	gameplay_clock = new_gameplay_clock
 	note_motion_controller = new_note_motion_controller
 
@@ -141,7 +147,12 @@ func setup(
 	global_position = spawn_position
 	is_active = true
 
+	var current_time: float = (
+		gameplay_clock.get_gameplay_time()
+	)
+
 	update_position()
+	update_late_window_fade(current_time)
 	return true
 
 
@@ -155,11 +166,12 @@ func _process(_delta: float) -> void:
 	if not gameplay_clock.can_process_gameplay():
 		return
 
-	update_position()
-
 	var current_time: float = (
 		gameplay_clock.get_gameplay_time()
 	)
+
+	update_position()
+	update_late_window_fade(current_time)
 
 	if current_time > hit_time + miss_window:
 		register_miss()
@@ -197,6 +209,82 @@ func update_position() -> void:
 			target_position - spawn_position
 		) * progress
 	)
+
+
+func update_late_window_fade(current_time: float) -> void:
+	if fade_material == null:
+		return
+
+	var late_progress: float = clampf(
+		(current_time - hit_time) / miss_window,
+		0.0,
+		1.0
+	)
+
+	# 快速开始淡出，之后逐渐放缓。
+	var opacity_multiplier: float = pow(
+		1.0 - late_progress,
+		10.0
+	)
+
+	var color: Color = fade_material.albedo_color
+	color.a = (
+		original_material_alpha
+		* opacity_multiplier
+	)
+	fade_material.albedo_color = color
+
+
+func _ensure_fade_material() -> bool:
+	if fade_material != null:
+		return true
+
+	if mesh == null:
+		push_error(
+			"MovingNote: Mesh has not been assigned."
+		)
+		return false
+
+	if mesh.get_surface_count() <= 0:
+		push_error(
+			"MovingNote: Mesh does not contain a surface."
+		)
+		return false
+
+	var source_material := (
+		get_active_material(0) as StandardMaterial3D
+	)
+
+	if source_material == null:
+		push_error(
+			(
+				"MovingNote: A StandardMaterial3D is required "
+				+ "for the late-window fade effect."
+			)
+		)
+		return false
+
+	fade_material = (
+		source_material.duplicate(false)
+		as StandardMaterial3D
+	)
+
+	if fade_material == null:
+		push_error(
+			"MovingNote: Failed to duplicate the material."
+		)
+		return false
+
+	fade_material.transparency = (
+		BaseMaterial3D.TRANSPARENCY_ALPHA
+	)
+
+	original_material_alpha = (
+		fade_material.albedo_color.a
+	)
+
+	material_override = fade_material
+	return true
 
 
 func register_miss() -> void:
