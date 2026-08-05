@@ -7,7 +7,7 @@ extends Node
 
 @export_category("Cell Appearance")
 @export var inactive_color: Color = Color(0.661, 0.697, 0.76, 0.059)
-@export var active_color: Color = Color(0.87, 0.918, 1.0, 0.51)
+@export var active_color: Color = Color(0.87, 0.918, 1.0, 0.275)
 
 
 const CELL_ACTIONS: Array[StringName] = [
@@ -94,9 +94,12 @@ func _input(event: InputEvent) -> void:
 
 		if event.is_action_pressed(action):
 			handle_cell_pressed(index)
-		elif event.is_action_released(action):
-			handle_cell_released(index)
 
+		elif event.is_action_released(action):
+			# 同一判定格的全部绑定输入都松开后，
+			# 才将该 Lane 视为松开。
+			if not Input.is_action_pressed(action):
+				handle_cell_released(index)
 
 func handle_cell_pressed(index: int) -> void:
 	set_cell_active(index, true)
@@ -105,12 +108,18 @@ func handle_cell_pressed(index: int) -> void:
 		push_error("CellInputController: Note Judge has not been assigned.")
 		return
 
-	# NoteJudge checks whether GameplayClock is running and unpaused.
-	note_judge.try_hit(index)
+	# NoteJudge records the held state before attempting a Tap/Hold Head hit.
+	note_judge.handle_lane_pressed(index)
 
 
 func handle_cell_released(index: int) -> void:
 	set_cell_active(index, false)
+
+	if note_judge == null:
+		push_error("CellInputController: Note Judge has not been assigned.")
+		return
+
+	note_judge.handle_lane_released(index)
 
 
 func set_cell_active(index: int, active: bool) -> void:

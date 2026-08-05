@@ -249,6 +249,32 @@ func prepare_note_event(
 		)
 		return {}
 
+	var note_type_value: Variant = raw_event.get(
+		"note_type",
+		"tap"
+	)
+
+	if not (note_type_value is String):
+		push_error(
+			"ChartPlayer: Note Event note_type must be a String."
+		)
+		return {}
+
+	var note_type: String = String(note_type_value)
+
+	if note_type == "hold":
+		return prepare_simple_hold_note_event(
+			raw_event,
+			lane
+		)
+
+	if note_type != "tap":
+		push_error(
+			"ChartPlayer: Unsupported note_type '%s'."
+			% note_type
+		)
+		return {}
+
 	var hit_time: float = 0.0
 	var authored_time_offset: float = 0.0
 	var has_chart_time: bool = raw_event.has("chart_time")
@@ -464,6 +490,258 @@ func prepare_note_event(
 	return prepared_event
 
 
+# Prepares a complete Hold Event. Head and Tail may independently omit their
+# authored plan; only an omitted side receives default constant-speed motion.
+func prepare_simple_hold_note_event(
+	raw_event: Dictionary,
+	lane: int
+) -> Dictionary:
+	if not raw_event.has("chart_time"):
+		push_error(
+			"ChartPlayer: Hold Event is missing 'chart_time'."
+		)
+		return {}
+
+	if not raw_event.has("end_chart_time"):
+		push_error(
+			"ChartPlayer: Hold Event is missing 'end_chart_time'."
+		)
+		return {}
+
+	var runtime_only_keys: Array[String] = [
+		"hit_time",
+		"end_time",
+		"hold_spawn_time",
+		"hold_despawn_time",
+		"spawn_time"
+	]
+
+	for runtime_key: String in runtime_only_keys:
+		if raw_event.has(runtime_key):
+			push_error(
+				(
+					"ChartPlayer: Hold Event cannot author runtime field "
+					+ "'%s'."
+				)
+				% runtime_key
+			)
+			return {}
+
+	var unsupported_motion_keys: Array[String] = ["motion_plan"]
+
+	for motion_key: String in unsupported_motion_keys:
+		if raw_event.has(motion_key):
+			push_error(
+				(
+					"ChartPlayer: Hold Events do not use the Tap-only "
+					+ "field '%s'. Use head_motion_plan and/or "
+					+ "tail_motion_plan."
+				)
+				% motion_key
+			)
+			return {}
+
+	var deprecated_tick_keys: Array[String] = [
+		"tick_interval",
+		"tick_times",
+		"sustain_ticks"
+	]
+
+	for tick_key: String in deprecated_tick_keys:
+		if raw_event.has(tick_key):
+			push_warning(
+				(
+					"ChartPlayer: Hold Event on lane %d contains "
+					+ "deprecated Sustain Tick field '%s'. The field "
+					+ "is ignored."
+				)
+				% [lane, tick_key]
+			)
+
+	var chart_time_value: Variant = raw_event["chart_time"]
+	var end_chart_time_value: Variant = raw_event["end_chart_time"]
+
+	if not is_finite_numeric_value(chart_time_value):
+		push_error(
+			"ChartPlayer: Hold chart_time must be finite and numeric."
+		)
+		return {}
+
+	if not is_finite_numeric_value(end_chart_time_value):
+		push_error(
+			"ChartPlayer: Hold end_chart_time must be finite and numeric."
+		)
+		return {}
+
+	var chart_time: float = float(chart_time_value)
+	var end_chart_time: float = float(end_chart_time_value)
+
+	if end_chart_time <= chart_time:
+		push_error(
+			"ChartPlayer: Hold end_chart_time must be later than chart_time."
+		)
+		return {}
+
+	var hit_time: float = chart_time + chart_offset
+	var end_time: float = end_chart_time + chart_offset
+
+	if not is_finite(hit_time) or not is_finite(end_time):
+		push_error(
+			"ChartPlayer: Calculated Hold times must be finite."
+		)
+		return {}
+
+	if hit_time < 0.0:
+		push_error(
+			"ChartPlayer: Hold Hit Time cannot be negative."
+		)
+		return {}
+
+	var travel_displacement: float = (
+		note_spawner.get_travel_displacement(lane)
+	)
+
+	if not is_finite(travel_displacement):
+		push_error(
+			(
+				"ChartPlayer: Hold travel displacement for lane %d "
+				+ "must be finite."
+			)
+			% lane
+		)
+		return {}
+
+	if travel_displacement <= 0.0:
+		push_error(
+			"ChartPlayer: Invalid Hold travel displacement for lane %d."
+			% lane
+		)
+		return {}
+
+	var head_runtime_motion_plan: Dictionary = _prepare_hold_endpoint_plan(
+		raw_event,
+		"head_motion_plan",
+		hit_time,
+		travel_displacement
+	)
+	var tail_runtime_motion_plan: Dictionary = _prepare_hold_endpoint_plan(
+		raw_event,
+		"tail_motion_plan",
+		end_time,
+		travel_displacement
+	)
+
+	if head_runtime_motion_plan.is_empty():
+		push_error(
+			"ChartPlayer: Could not build the Hold Head Motion Plan."
+		)
+		return {}
+
+	if tail_runtime_motion_plan.is_empty():
+		push_error(
+			"ChartPlayer: Could not build the Hold Tail Motion Plan."
+		)
+		return {}
+
+	var hold_spawn_time: float = float(
+		head_runtime_motion_plan["spawn_time"]
+	)
+	var hold_motion_validator := HoldNoteMotionValidator.new(
+		note_motion_controller
+	)
+
+	if not hold_motion_validator.validate_hold_motion_pair(
+		head_runtime_motion_plan,
+		tail_runtime_motion_plan,
+		hold_spawn_time,
+		hit_time,
+		end_time,
+		lane,
+		true
+	):
+		push_error(
+			"ChartPlayer: Hold Head/Tail Motion Plans are incompatible."
+		)
+		return {}
+
+	var earliest_supported_time: float = -gameplay_clock.lead_in_time
+
+	if (
+		hold_spawn_time < earliest_supported_time
+		and not is_equal_approx(
+			hold_spawn_time,
+			earliest_supported_time
+		)
+	):
+		push_warning(
+			(
+				"ChartPlayer: Hold Note spawns before the supported "
+				+ "lead-in range. Lane: %d, Hold spawn time: %.3f, "
+				+ "Hit time: %.3f, Earliest supported time: %.3f. "
+				+ "It will spawn late when gameplay begins."
+			)
+			% [
+				lane,
+				hold_spawn_time,
+				hit_time,
+				earliest_supported_time
+			]
+		)
+
+	var prepared_event: Dictionary = raw_event.duplicate(true)
+
+	prepared_event["lane"] = lane
+	prepared_event["note_type"] = "hold"
+	prepared_event["hit_time"] = hit_time
+	prepared_event["end_time"] = end_time
+	prepared_event["hold_spawn_time"] = hold_spawn_time
+	prepared_event["hold_despawn_time"] = end_time
+
+	# spawn_time remains the ChartPlayer's generic scheduling key.
+	prepared_event["spawn_time"] = hold_spawn_time
+	prepared_event["head_motion_plan"] = head_runtime_motion_plan
+	prepared_event["tail_motion_plan"] = tail_runtime_motion_plan
+
+	return prepared_event
+
+
+func _prepare_hold_endpoint_plan(
+	raw_event: Dictionary,
+	plan_key: String,
+	endpoint_time: float,
+	travel_displacement: float
+) -> Dictionary:
+	if not raw_event.has(plan_key):
+		return note_motion_controller.build_default_motion_plan(
+			endpoint_time,
+			travel_displacement
+		)
+
+	var plan_value: Variant = raw_event[plan_key]
+
+	if not (plan_value is Dictionary):
+		push_error(
+			"ChartPlayer: %s must be a Dictionary." % plan_key
+		)
+		return {}
+
+	var authored_plan: Dictionary = plan_value.duplicate(true)
+
+	if authored_plan.is_empty():
+		push_error(
+			"ChartPlayer: Authored %s cannot be empty." % plan_key
+		)
+		return {}
+
+	return note_motion_controller.compile_authored_motion_plan(
+		authored_plan,
+		endpoint_time,
+		travel_displacement,
+		chart_offset,
+		true
+	)
+
+
 # Leaving the standard progress range is legal. This warning covers only the
 # compiled pre-hit path, not the temporary +1.0 Base Speed post-hit movement.
 func warn_if_motion_plan_leaves_standard_range(
@@ -612,6 +890,38 @@ func process_chart_events() -> void:
 
 func spawn_event(event: Dictionary) -> void:
 	var lane: int = int(event["lane"])
+	var note_type: String = String(
+		event.get("note_type", "tap")
+	)
+
+	if note_type == "hold":
+		var head_motion_plan: Dictionary = event[
+			"head_motion_plan"
+		]
+		var tail_motion_plan: Dictionary = event[
+			"tail_motion_plan"
+		]
+
+		note_spawner.spawn_hold_note_from_motion_plans(
+			lane,
+			head_motion_plan,
+			tail_motion_plan
+		)
+
+		if print_spawn_events:
+			print(
+				"ChartPlayer: Spawned Hold Event. Lane: ",
+				lane,
+				", Hold spawn time: ",
+				event["hold_spawn_time"],
+				", Hit time: ",
+				event["hit_time"],
+				", End time: ",
+				event["end_time"]
+			)
+
+		return
+
 	var motion_plan: Dictionary = event["motion_plan"]
 
 	note_spawner.spawn_note_from_motion_plan(
@@ -650,6 +960,19 @@ func skip_expired_events() -> void:
 			next_event_index += 1
 			continue
 
+		var note_type: String = String(
+			event.get("note_type", "tap")
+		)
+
+		if note_type == "hold":
+			var end_time: float = float(event["end_time"])
+
+			if end_time > current_time:
+				break
+
+			next_event_index += 1
+			continue
+
 		var hit_time: float = float(event["hit_time"])
 
 		if hit_time + NoteJudge.BAD_WINDOW >= current_time:
@@ -662,6 +985,22 @@ func skip_expired_events() -> void:
 func is_valid_note_event(
 	event: Dictionary
 ) -> bool:
+	var note_type_value: Variant = event.get(
+		"note_type",
+		"tap"
+	)
+
+	if not (note_type_value is String):
+		return false
+
+	var note_type: String = String(note_type_value)
+
+	if note_type == "hold":
+		return is_valid_hold_note_event(event)
+
+	if note_type != "tap":
+		return false
+
 	var required_keys: Array[String] = [
 		"lane",
 		"hit_time",
@@ -730,6 +1069,108 @@ func is_valid_note_event(
 	if not is_equal_approx(
 		float(motion_plan["spawn_time"]),
 		spawn_time
+	):
+		return false
+
+	return true
+
+
+func is_valid_hold_note_event(event: Dictionary) -> bool:
+	var required_keys: Array[String] = [
+		"lane",
+		"hit_time",
+		"end_time",
+		"hold_spawn_time",
+		"hold_despawn_time",
+		"spawn_time",
+		"head_motion_plan",
+		"tail_motion_plan"
+	]
+
+	for key: String in required_keys:
+		if not event.has(key):
+			return false
+
+	var numeric_keys: Array[String] = [
+		"lane",
+		"hit_time",
+		"end_time",
+		"hold_spawn_time",
+		"hold_despawn_time",
+		"spawn_time"
+	]
+
+	for key: String in numeric_keys:
+		if not is_finite_numeric_value(event[key]):
+			return false
+
+	var lane_float: float = float(event["lane"])
+
+	if not is_equal_approx(lane_float, roundf(lane_float)):
+		return false
+
+	var lane: int = int(lane_float)
+	var hit_time: float = float(event["hit_time"])
+	var end_time: float = float(event["end_time"])
+	var hold_spawn_time: float = float(event["hold_spawn_time"])
+
+	if lane < 0 or lane > 15:
+		return false
+
+	if hit_time < 0.0 or end_time <= hit_time:
+		return false
+
+	if not is_equal_approx(
+		float(event["spawn_time"]),
+		hold_spawn_time
+	):
+		return false
+
+	if not is_equal_approx(
+		float(event["hold_despawn_time"]),
+		end_time
+	):
+		return false
+
+	if not (event["head_motion_plan"] is Dictionary):
+		return false
+
+	if not (event["tail_motion_plan"] is Dictionary):
+		return false
+
+	var head_plan: Dictionary = event["head_motion_plan"]
+	var tail_plan: Dictionary = event["tail_motion_plan"]
+
+	if head_plan.is_empty() or tail_plan.is_empty():
+		return false
+
+	if not head_plan.has("hit_time") or not head_plan.has("spawn_time"):
+		return false
+
+	if not tail_plan.has("hit_time") or not tail_plan.has("spawn_time"):
+		return false
+
+	if not is_finite_numeric_value(head_plan["hit_time"]):
+		return false
+
+	if not is_finite_numeric_value(head_plan["spawn_time"]):
+		return false
+
+	if not is_finite_numeric_value(tail_plan["hit_time"]):
+		return false
+
+	if not is_finite_numeric_value(tail_plan["spawn_time"]):
+		return false
+
+	if not is_equal_approx(float(head_plan["hit_time"]), hit_time):
+		return false
+
+	if not is_equal_approx(float(tail_plan["hit_time"]), end_time):
+		return false
+
+	if not is_equal_approx(
+		float(head_plan["spawn_time"]),
+		hold_spawn_time
 	):
 		return false
 

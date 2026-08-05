@@ -3,8 +3,7 @@ extends Node
 
 
 const PERFECT_WINDOW: float = 0.03
-# Not used for scoring.
-# Used as an ultimate timing-accuracy evaluation.
+# Not used for scoring. Used as an ultimate timing-accuracy evaluation.
 
 const ACCURATE_WINDOW: float = 0.07
 const EXCELLENT_WINDOW: float = 0.12
@@ -14,16 +13,20 @@ const BAD_WINDOW: float = 0.15
 # Pressing within this outer window gives a Bad judgment.
 
 
-# Intentionally judges the earliest still-judgeable note on the lane.
-# It does not select the note with the smallest absolute timing error.
-# This preserves ordered stream judgment for dense same-lane patterns.
+# Intentionally judges the earliest still-judgeable non-Bad note on the lane.
+# If none exists, it judges the earliest Bad candidate. One press judges at
+# most one Tap or Hold Head.
 
 @export_category("References")
 @export var gameplay_clock: GameplayClock
 @export var notes_root: Node3D
 
 
+var lane_pressed_states: Array[bool] = []
+
+
 func _ready() -> void:
+	_ensure_lane_states()
 	validate_references()
 
 
@@ -47,6 +50,45 @@ func get_current_gameplay_time() -> float:
 	return gameplay_clock.get_gameplay_time()
 
 
+func handle_lane_pressed(lane: int) -> void:
+	if not _is_valid_lane(lane):
+		return
+
+	_ensure_lane_states()
+	lane_pressed_states[lane] = true
+
+	if not validate_references() or not gameplay_clock.can_process_gameplay():
+		return
+
+	var current_time: float = get_current_gameplay_time()
+	_notify_hold_notes_of_press(lane, current_time)
+	try_hit(lane)
+
+
+func handle_lane_released(lane: int) -> void:
+	if not _is_valid_lane(lane):
+		return
+
+	_ensure_lane_states()
+	lane_pressed_states[lane] = false
+
+	if not validate_references() or not gameplay_clock.can_process_gameplay():
+		return
+
+	_notify_hold_notes_of_release(
+		lane,
+		get_current_gameplay_time()
+	)
+
+
+func is_lane_pressed(lane: int) -> bool:
+	if not _is_valid_lane(lane):
+		return false
+
+	_ensure_lane_states()
+	return lane_pressed_states[lane]
+
+
 func try_hit(lane: int) -> void:
 	if not validate_references():
 		return
@@ -54,26 +96,20 @@ func try_hit(lane: int) -> void:
 	if not gameplay_clock.can_process_gameplay():
 		return
 
-	if lane < 0 or lane > 15:
-		push_error("NoteJudge: Lane must be between 0 and 15.")
+	if not _is_valid_lane(lane):
 		return
 
 	var current_time: float = get_current_gameplay_time()
-	var note_to_judge: MovingNote = find_note_to_judge(
-		lane,
-		current_time
-	)
+	var note_to_judge: Node = find_note_to_judge(lane, current_time)
 
 	if note_to_judge == null:
 		print("No judgeable note on lane ", lane)
 		return
 
-	var timing_error: float = current_time - note_to_judge.hit_time
+	var candidate_hit_time: float = _get_candidate_hit_time(note_to_judge)
+	var timing_error: float = current_time - candidate_hit_time
 	var judgment_name: String = get_judgment_name(timing_error)
 	var timing_direction: String = get_timing_direction(timing_error)
-
-	note_to_judge.was_judged = true
-	note_to_judge.is_active = false
 
 	print(
 		timing_direction,
@@ -84,44 +120,44 @@ func try_hit(lane: int) -> void:
 		". Gameplay time: ",
 		current_time,
 		". Hit time: ",
-		note_to_judge.hit_time,
+		candidate_hit_time,
 		". Timing error: ",
 		timing_error,
 		" seconds"
 	)
 
-	note_to_judge.queue_free()
+	var tap_note := note_to_judge as MovingNote
+
+	if tap_note != null:
+		tap_note.was_judged = true
+		tap_note.is_active = false
+		tap_note.queue_free()
+		return
+
+	var hold_note := note_to_judge as HoldNoteMoving
+
+	if hold_note != null:
+		hold_note.register_head_judgment(
+			judgment_name,
+			current_time
+		)
 
 
-func find_note_to_judge(
-	lane: int,
-	current_time: float
-) -> MovingNote:
-	var selected_non_bad_note: MovingNote = null
-	var selected_bad_note: MovingNote = null
-
+func find_note_to_judge(lane: int, current_time: float) -> Node:
+	var selected_non_bad_note: Node = null
+	var selected_bad_note: Node = null
 	var earliest_non_bad_hit_time: float = INF
 	var earliest_bad_hit_time: float = INF
 
 	for child: Node in notes_root.get_children():
-		var note := child as MovingNote
-
-		if note == null:
+		if not _is_judgeable_candidate(child, lane):
 			continue
 
-		if note.lane != lane:
-			continue
-
-		if note.was_judged or not note.is_active:
-			continue
-
-		var timing_error: float = current_time - note.hit_time
+		var candidate_hit_time: float = _get_candidate_hit_time(child)
+		var timing_error: float = current_time - candidate_hit_time
 		var absolute_error: float = absf(timing_error)
 
-		if timing_error < -BAD_WINDOW:
-			continue
-
-		if timing_error > BAD_WINDOW:
+		if timing_error < -BAD_WINDOW or timing_error > BAD_WINDOW:
 			continue
 
 		var is_bad_judgment: bool = (
@@ -130,18 +166,69 @@ func find_note_to_judge(
 		)
 
 		if is_bad_judgment:
-			if note.hit_time < earliest_bad_hit_time:
-				earliest_bad_hit_time = note.hit_time
-				selected_bad_note = note
+			if candidate_hit_time < earliest_bad_hit_time:
+				earliest_bad_hit_time = candidate_hit_time
+				selected_bad_note = child
 		else:
-			if note.hit_time < earliest_non_bad_hit_time:
-				earliest_non_bad_hit_time = note.hit_time
-				selected_non_bad_note = note
+			if candidate_hit_time < earliest_non_bad_hit_time:
+				earliest_non_bad_hit_time = candidate_hit_time
+				selected_non_bad_note = child
 
 	if selected_non_bad_note != null:
 		return selected_non_bad_note
 
 	return selected_bad_note
+
+
+func _is_judgeable_candidate(candidate: Node, lane: int) -> bool:
+	var tap_note := candidate as MovingNote
+
+	if tap_note != null:
+		return (
+			tap_note.lane == lane
+			and not tap_note.was_judged
+			and tap_note.is_active
+		)
+
+	var hold_note := candidate as HoldNoteMoving
+
+	if hold_note != null:
+		return (
+			hold_note.lane == lane
+			and hold_note.can_receive_head_judgment()
+		)
+
+	return false
+
+
+func _get_candidate_hit_time(candidate: Node) -> float:
+	var tap_note := candidate as MovingNote
+
+	if tap_note != null:
+		return tap_note.hit_time
+
+	var hold_note := candidate as HoldNoteMoving
+
+	if hold_note != null:
+		return hold_note.hit_time
+
+	return INF
+
+
+func _notify_hold_notes_of_press(lane: int, press_time: float) -> void:
+	for child: Node in notes_root.get_children():
+		var hold_note := child as HoldNoteMoving
+
+		if hold_note != null and hold_note.lane == lane:
+			hold_note.handle_lane_pressed(press_time)
+
+
+func _notify_hold_notes_of_release(lane: int, release_time: float) -> void:
+	for child: Node in notes_root.get_children():
+		var hold_note := child as HoldNoteMoving
+
+		if hold_note != null and hold_note.lane == lane:
+			hold_note.handle_lane_released(release_time)
 
 
 func get_judgment_name(timing_error: float) -> String:
@@ -170,3 +257,19 @@ func get_timing_direction(timing_error: float) -> String:
 		return "Late"
 
 	return "Exact"
+
+
+func _ensure_lane_states() -> void:
+	if lane_pressed_states.size() == 16:
+		return
+
+	lane_pressed_states.resize(16)
+	lane_pressed_states.fill(false)
+
+
+func _is_valid_lane(lane: int) -> bool:
+	if lane < 0 or lane > 15:
+		push_error("NoteJudge: Lane must be between 0 and 15.")
+		return false
+
+	return true
