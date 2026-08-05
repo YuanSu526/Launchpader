@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://vbyxjcwh6xin"]
 
-[ext_resource type="Script" uid="uid://b62p7uq0hcxlw" path="res://scripts/gameplay/note/note_moving.gd" id="1_v0i3f"]
+[ext_resource type="Script" uid="uid://b62p7uq0hcxlw" path="res://scripts/gameplay/note/tap_note_moving.gd" id="1_v0i3f"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lqu4v"]
 transparency = 1

@@ -29,7 +29,8 @@ func compile(
 	hit_time: float,
 	travel_displacement: float,
 	base_note_speed: float,
-	time_offset: float = 0.0
+	time_offset: float = 0.0,
+	preserve_mathematical_path: bool = false
 ) -> Dictionary:
 	var shifted_plan: Dictionary = shift_authored_plan_times(
 		authored_motion_plan,
@@ -111,6 +112,18 @@ func compile(
 		"teleports": visible_result["teleports"],
 		"anchors": runtime_anchors
 	}
+
+	# Tap Notes only need the visible runtime path. A Hold endpoint may need
+	# to be evaluated earlier than its own ordinary spawn_time because Head
+	# and Tail share Head's spawn time. Preserve the untrimmed path only for
+	# that opt-in Hold compilation mode so Tap behavior stays unchanged.
+	if preserve_mathematical_path:
+		runtime_motion_plan["mathematical_segments"] = (
+			full_runtime_segments.duplicate(true)
+		)
+		runtime_motion_plan["mathematical_teleports"] = (
+			runtime_teleports.duplicate(true)
+		)
 
 	if not validator.validate_motion_plan(
 		runtime_motion_plan,

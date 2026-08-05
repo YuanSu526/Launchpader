@@ -205,7 +205,8 @@ func compile_authored_motion_plan(
 	authored_motion_plan: Dictionary,
 	hit_time: float,
 	travel_displacement: float,
-	time_offset: float = 0.0
+	time_offset: float = 0.0,
+	preserve_mathematical_path: bool = false
 ) -> Dictionary:
 	if not validate_settings():
 		return {}
@@ -242,7 +243,8 @@ func compile_authored_motion_plan(
 		hit_time,
 		travel_displacement,
 		get_active_base_note_speed(),
-		time_offset
+		time_offset,
+		preserve_mathematical_path
 	)
 
 
@@ -343,6 +345,99 @@ func get_note_progress(
 	)
 
 	return current_displacement / travel_displacement
+
+
+# Hold endpoints share Head's spawn time. This evaluator can therefore read
+# the complete authored mathematical path before an endpoint's own visible
+# spawn_time. If the shared time is earlier than the first authored Segment,
+# the specification's default +1.0 pre-extension is used.
+func get_hold_note_displacement(
+	motion_plan: Dictionary,
+	current_time: float
+) -> float:
+	if motion_plan.is_empty() or not is_finite(current_time):
+		return INF
+
+	var endpoint_time: float = float(motion_plan["hit_time"])
+	var travel_displacement: float = float(
+		motion_plan["travel_displacement"]
+	)
+
+	if current_time >= endpoint_time or is_equal_approx(
+		current_time,
+		endpoint_time
+	):
+		return travel_displacement
+
+	var segments_value: Variant = motion_plan.get(
+		"mathematical_segments",
+		motion_plan.get("segments", [])
+	)
+	var teleports_value: Variant = motion_plan.get(
+		"mathematical_teleports",
+		motion_plan.get("teleports", [])
+	)
+
+	if not (segments_value is Array) or not (teleports_value is Array):
+		return INF
+
+	var segments: Array = segments_value
+	var teleports: Array = teleports_value
+
+	if segments.is_empty():
+		return INF
+
+	var first_segment: Dictionary = segments[0]
+	var first_start_time: float = float(first_segment["start_time"])
+
+	if current_time < first_start_time and not is_equal_approx(
+		current_time,
+		first_start_time
+	):
+		var first_pre_teleport_displacement: float = float(
+			first_segment["start_displacement"]
+		)
+
+		for teleport_value: Variant in teleports:
+			var teleport: Dictionary = teleport_value
+
+			if is_equal_approx(
+				float(teleport["time"]),
+				first_start_time
+			):
+				first_pre_teleport_displacement = float(
+					teleport["resolved_before_displacement"]
+				)
+				break
+
+		return (
+			first_pre_teleport_displacement
+			- get_active_base_note_speed()
+			* (first_start_time - current_time)
+		)
+
+	return _get_displacement_from_segments(
+		segments,
+		current_time
+	)
+
+
+func get_hold_note_progress(
+	motion_plan: Dictionary,
+	current_time: float
+) -> float:
+	var travel_displacement: float = float(
+		motion_plan["travel_displacement"]
+	)
+	var displacement: float = get_hold_note_displacement(
+		motion_plan,
+		current_time
+	)
+
+	if displacement == INF:
+		return INF
+
+	return displacement / travel_displacement
 
 
 # ================================================================

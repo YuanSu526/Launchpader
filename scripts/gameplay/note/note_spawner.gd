@@ -5,12 +5,14 @@ extends Node
 @export_category("References")
 @export var gameplay_clock: GameplayClock
 @export var note_motion_controller: NoteMotionController
+@export var note_judge: NoteJudge
 @export var notes_root: Node3D
 @export var spawn_points_root: Node3D
 @export var targets_root: Node3D
 
 @export_category("Note")
 @export var note_scene: PackedScene
+@export var hold_note_scene: PackedScene
 
 
 func _ready() -> void:
@@ -27,6 +29,12 @@ func validate_references() -> bool:
 	if note_motion_controller == null:
 		push_error(
 			"NoteSpawner: Note Motion Controller has not been assigned."
+		)
+		return false
+
+	if note_judge == null:
+		push_error(
+			"NoteSpawner: Note Judge has not been assigned."
 		)
 		return false
 
@@ -51,6 +59,12 @@ func validate_references() -> bool:
 	if note_scene == null:
 		push_error(
 			"NoteSpawner: Note Scene has not been assigned."
+		)
+		return false
+
+	if hold_note_scene == null:
+		push_error(
+			"NoteSpawner: Hold Note Scene has not been assigned."
 		)
 		return false
 
@@ -241,6 +255,137 @@ func spawn_note_from_motion_plan(
 		teleports.size(),
 		", Miss window: ",
 		NoteJudge.BAD_WINDOW
+	)
+
+
+# Runtime entry point for a compiled default or custom-motion Hold Event.
+# Both endpoints belong to one HoldNote instance and begin evaluation with the
+# same current Gameplay Time. hold_spawn_time is Head's spawn_time.
+func spawn_hold_note_from_motion_plans(
+	lane: int,
+	head_motion_plan: Dictionary,
+	tail_motion_plan: Dictionary
+) -> void:
+	if not validate_references():
+		return
+
+	if not gameplay_clock.can_process_gameplay():
+		return
+
+	if lane < 0 or lane > 15:
+		push_error(
+			"NoteSpawner: Hold lane must be between 0 and 15."
+		)
+		return
+
+	if head_motion_plan.is_empty() or tail_motion_plan.is_empty():
+		push_error(
+			"NoteSpawner: Hold Motion Plans cannot be empty."
+		)
+		return
+
+	var lane_markers: Dictionary = get_lane_markers(lane)
+
+	if lane_markers.is_empty():
+		return
+
+	var spawn_marker: Marker3D = lane_markers["spawn_marker"]
+	var target_marker: Marker3D = lane_markers["target_marker"]
+	var travel_displacement: float = get_travel_displacement(lane)
+
+	if travel_displacement <= 0.0:
+		return
+
+	if not note_motion_controller.validate_motion_plan(
+		head_motion_plan
+	):
+		push_error("NoteSpawner: Head Motion Plan is invalid.")
+		return
+
+	if not note_motion_controller.validate_motion_plan(
+		tail_motion_plan
+	):
+		push_error("NoteSpawner: Tail Motion Plan is invalid.")
+		return
+
+	var hit_time: float = float(head_motion_plan["hit_time"])
+	var end_time: float = float(tail_motion_plan["hit_time"])
+
+	if end_time <= hit_time:
+		push_error(
+			"NoteSpawner: Hold End Time must be later than Hit Time."
+		)
+		return
+
+	if not note_motion_controller.validate_motion_plan_for_note(
+		head_motion_plan,
+		hit_time,
+		travel_displacement
+	):
+		push_error(
+			"NoteSpawner: Head Motion Plan does not match the lane."
+		)
+		return
+
+	if not note_motion_controller.validate_motion_plan_for_note(
+		tail_motion_plan,
+		end_time,
+		travel_displacement
+	):
+		push_error(
+			"NoteSpawner: Tail Motion Plan does not match the lane."
+		)
+		return
+
+	var current_time: float = get_current_gameplay_time()
+
+	if current_time >= end_time:
+		push_warning(
+			(
+				"NoteSpawner: Refused to spawn an expired Hold Note. "
+				+ "Lane: %d, End time: %.3f, Current time: %.3f"
+			)
+			% [lane, end_time, current_time]
+		)
+		return
+
+	var hold_note := hold_note_scene.instantiate() as HoldNoteMoving
+
+	if hold_note == null:
+		push_error(
+			(
+				"NoteSpawner: Hold Note scene root must use "
+				+ "the HoldNoteMoving script."
+			)
+		)
+		return
+
+	notes_root.add_child(hold_note)
+
+	var setup_succeeded: bool = hold_note.setup(
+		gameplay_clock,
+		note_motion_controller,
+		note_judge,
+		spawn_marker,
+		target_marker,
+		head_motion_plan,
+		tail_motion_plan,
+		lane
+	)
+
+	if not setup_succeeded:
+		hold_note.queue_free()
+		return
+
+	print(
+		"Spawned Hold Note on lane ",
+		lane,
+		". Hold spawn time: ",
+		head_motion_plan["spawn_time"],
+		", Hit time: ",
+		hit_time,
+		", End time: ",
+		end_time
 	)
 
 
