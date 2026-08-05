@@ -2,6 +2,9 @@ class_name ChartPlayer
 extends Node
 
 
+const CHORD_TIME_QUANTIZATION: float = 0.00001
+
+
 @export_category("References")
 @export var gameplay_clock: GameplayClock
 @export var note_spawner: NoteSpawner
@@ -159,6 +162,8 @@ func load_chart_events(
 
 		prepared_events.append(prepared_event)
 
+	mark_chord_events(prepared_events)
+
 	chart_events = prepared_events
 	sort_chart_events()
 
@@ -181,6 +186,50 @@ func unload_chart() -> void:
 	note_motion_controller.unlock_base_note_speed()
 
 	print("ChartPlayer: Chart unloaded.")
+
+
+# Marks Tap Notes and Hold Heads that share the same Hit Time on at least
+# two distinct lanes. Chord metadata is runtime-only and does not belong in
+# either endpoint's Motion Plan.
+func mark_chord_events(events: Array[Dictionary]) -> void:
+	var chord_groups: Dictionary = {}
+
+	for event_index: int in range(events.size()):
+		var event: Dictionary = events[event_index]
+
+		event["is_chord_note"] = false
+		event["chord_size"] = 1
+
+		var hit_time: float = float(event["hit_time"])
+		var time_key: int = roundi(
+			hit_time / CHORD_TIME_QUANTIZATION
+		)
+		var event_indices: Array = chord_groups.get(
+			time_key,
+			[]
+		)
+
+		event_indices.append(event_index)
+		chord_groups[time_key] = event_indices
+
+	for time_key: Variant in chord_groups:
+		var event_indices: Array = chord_groups[time_key]
+		var distinct_lanes: Dictionary = {}
+
+		for event_index_value: Variant in event_indices:
+			var event_index: int = int(event_index_value)
+			var lane: int = int(events[event_index]["lane"])
+			distinct_lanes[lane] = true
+
+		var chord_size: int = distinct_lanes.size()
+
+		if chord_size < 2:
+			continue
+
+		for marked_index_value: Variant in event_indices:
+			var marked_index: int = int(marked_index_value)
+			events[marked_index]["is_chord_note"] = true
+			events[marked_index]["chord_size"] = chord_size
 
 
 # Convenience helper for code-created chart events.
@@ -893,6 +942,9 @@ func spawn_event(event: Dictionary) -> void:
 	var note_type: String = String(
 		event.get("note_type", "tap")
 	)
+	var is_chord_note: bool = bool(
+		event.get("is_chord_note", false)
+	)
 
 	if note_type == "hold":
 		var head_motion_plan: Dictionary = event[
@@ -905,7 +957,8 @@ func spawn_event(event: Dictionary) -> void:
 		note_spawner.spawn_hold_note_from_motion_plans(
 			lane,
 			head_motion_plan,
-			tail_motion_plan
+			tail_motion_plan,
+			is_chord_note
 		)
 
 		if print_spawn_events:
@@ -926,7 +979,8 @@ func spawn_event(event: Dictionary) -> void:
 
 	note_spawner.spawn_note_from_motion_plan(
 		lane,
-		motion_plan
+		motion_plan,
+		is_chord_note
 	)
 
 	if print_spawn_events:

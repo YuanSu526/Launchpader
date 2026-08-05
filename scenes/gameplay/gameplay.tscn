@@ -28,7 +28,7 @@ shading_mode = 0
 albedo_color = Color(0.6627451, 0.69803923, 0.7607843, 0.05882353)
 
 [sub_resource type="BoxMesh" id="BoxMesh_2gt0u"]
-size = Vector3(0.05, 1.75, 1.75)
+size = Vector3(0.02, 1.75, 1.75)
 
 [node name="Gameplay" type="Node3D" unique_id=1806128685]
 
@@ -66,9 +66,9 @@ mesh = SubResource("BoxMesh_0oai3")
 metadata/_edit_lock_ = true
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1908068889]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.4, 0, 0)
-fov = 115.0
-far = 100.0
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2, 0, 0)
+fov = 130.0
+far = 40.0
 metadata/_edit_lock_ = true
 
 [node name="Tunnel" type="Node3D" parent="." unique_id=1422919064]
@@ -77,86 +77,89 @@ metadata/_edit_lock_ = true
 
 [node name="Cells" type="Node3D" parent="Tunnel/JudgmentSurface" unique_id=1325430640]
 script = ExtResource("1_x0t60")
+cell_thickness_x = 0.02
 cell_width_z = 1.75
 cell_height_y = 1.75
+horizontal_gap_z = 0.2
+vertical_gap_y = 0.2
 
 [node name="Cell00" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=60095533]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.775, -2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.925, -2.925)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
 [node name="Cell01" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=614693012]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.775, -0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.925, -0.975)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
 [node name="Cell02" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=709235381]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.775, 0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.925, 0.975)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
 [node name="Cell03" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=1956170586]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.775, 2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.925, 2.925)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
 [node name="Cell04" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=883906798]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, -2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, -2.925)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
 [node name="Cell05" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=231111570]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, -0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, -0.975)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
 [node name="Cell06" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=1763800484]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, 0.975)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
 [node name="Cell07" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=565444490]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, 2.925)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
 [node name="Cell08" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=715101943]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.925, -2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.975, -2.925)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
 [node name="Cell09" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=939317048]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.925, -0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.975, -0.975)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
 [node name="Cell10" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=1396748413]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.925, 0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.975, 0.975)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
 [node name="Cell11" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=1941113434]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.925, 2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.975, 2.925)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
 [node name="Cell12" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=940684623]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.775, -2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.925, -2.925)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
 [node name="Cell13" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=1033668562]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.775, -0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.925, -0.975)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
 [node name="Cell14" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=398661968]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.775, 0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.925, 0.975)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
 [node name="Cell15" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/Cells" unique_id=1782409973]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.775, 2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.925, 2.925)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
@@ -171,59 +174,61 @@ script = ExtResource("3_krs01")
 gameplay_clock = NodePath("../../../GameplayClock")
 chart_player = NodePath("../../../ChartPlayer")
 cell_input_controller = NodePath("../CellInputController")
+automatic_input_enabled = false
+disable_manual_cell_input = false
 
 [node name="NoteTargets" type="Node3D" parent="Tunnel" unique_id=1610006118 node_paths=PackedStringArray("cells_root")]
 script = ExtResource("3_2p25t")
 cells_root = NodePath("../JudgmentSurface/Cells")
-depth_offset_x = 0.06
+depth_offset_x = 0.01
 
 [node name="Target00" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=1504230703]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 2.775, -2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 2.925, -2.925)
 
 [node name="Target01" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=1990968365]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 2.775, -0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 2.925, -0.975)
 
 [node name="Target02" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=1648333677]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 2.775, 0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 2.925, 0.975)
 
 [node name="Target03" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=1167329890]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 2.775, 2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 2.925, 2.925)
 
 [node name="Target04" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=2030924168]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.925, -2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.975, -2.925)
 
 [node name="Target05" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=1219300554]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.925, -0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.975, -0.975)
 
 [node name="Target06" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=519667805]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.925, 0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.975, 0.975)
 
 [node name="Target07" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=1828646319]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.925, 2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.975, 2.925)
 
 [node name="Target08" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=1362413021]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, -0.925, -2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, -0.975, -2.925)
 
 [node name="Target09" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=2121449399]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, -0.925, -0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, -0.975, -0.975)
 
 [node name="Target10" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=296681845]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, -0.925, 0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, -0.975, 0.975)
 
 [node name="Target11" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=1996256564]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, -0.925, 2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, -0.975, 2.925)
 
 [node name="Target12" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=63321276]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, -2.775, -2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, -2.925, -2.925)
 
 [node name="Target13" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=134874282]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, -2.775, -0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, -2.925, -0.975)
 
 [node name="Target14" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=1794178989]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, -2.775, 0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, -2.925, 0.975)
 
 [node name="Target15" type="Marker3D" parent="Tunnel/NoteTargets" unique_id=2015568295]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, -2.775, 2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, -2.925, 2.925)
 
 [node name="NoteSpawnpoints" type="Node3D" parent="Tunnel" unique_id=2082123727 node_paths=PackedStringArray("targets_root")]
 script = ExtResource("4_m3hu3")
@@ -231,52 +236,52 @@ targets_root = NodePath("../NoteTargets")
 spawn_distance = 25.0
 
 [node name="Spawn00" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=1626146492]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 2.775, -2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 2.925, -2.925)
 
 [node name="Spawn01" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=2084768872]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 2.775, -0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 2.925, -0.975)
 
 [node name="Spawn02" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=348670296]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 2.775, 0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 2.925, 0.975)
 
 [node name="Spawn03" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=1671765965]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 2.775, 2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 2.925, 2.925)
 
 [node name="Spawn04" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=859954669]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 0.925, -2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 0.975, -2.925)
 
 [node name="Spawn05" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=2135551896]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 0.925, -0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 0.975, -0.975)
 
 [node name="Spawn06" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=559938886]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 0.925, 0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 0.975, 0.975)
 
 [node name="Spawn07" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=922992985]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 0.925, 2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, 0.975, 2.925)
 
 [node name="Spawn08" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=242731716]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -0.925, -2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -0.975, -2.925)
 
 [node name="Spawn09" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=300289583]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -0.925, -0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -0.975, -0.975)
 
 [node name="Spawn10" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=1029947035]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -0.925, 0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -0.975, 0.975)
 
 [node name="Spawn11" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=117721346]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -0.925, 2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -0.975, 2.925)
 
 [node name="Spawn12" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=939148847]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -2.775, -2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -2.925, -2.925)
 
 [node name="Spawn13" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=978732192]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -2.775, -0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -2.925, -0.975)
 
 [node name="Spawn14" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=746401948]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -2.775, 0.925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -2.925, 0.975)
 
 [node name="Spawn15" type="Marker3D" parent="Tunnel/NoteSpawnpoints" unique_id=1348756048]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -2.775, 2.775)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.06, -2.925, 2.925)
 
 [node name="Notes" type="Node3D" parent="Tunnel" unique_id=485762682]
 
@@ -293,6 +298,8 @@ script = ExtResource("10_bhb63")
 gameplay_clock = NodePath("../GameplayClock")
 note_spawner = NodePath("../NoteSpawner")
 note_motion_controller = NodePath("../NoteMotionController")
+use_test_chart = null
+print_spawn_events = null
 test_chart_script = ExtResource("9_216mg")
 chart_offset = null
 
@@ -314,6 +321,6 @@ notes_root = NodePath("../Tunnel/Notes")
 
 [node name="NoteMotionController" type="Node" parent="." unique_id=987229136]
 script = ExtResource("12_td3fc")
-base_note_speed = 26.0
+base_note_speed = 8.0
 
 [node name="GameplayState" type="Node" parent="." unique_id=870090017]

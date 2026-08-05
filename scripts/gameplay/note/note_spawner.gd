@@ -121,7 +121,8 @@ func get_travel_displacement(
 # NoteSpawner does not parse Anchors or authored speed_scale Segments.
 func spawn_note_from_motion_plan(
 	lane: int,
-	motion_plan: Dictionary
+	motion_plan: Dictionary,
+	is_chord_note: bool = false
 ) -> void:
 	if not validate_references():
 		return
@@ -226,7 +227,8 @@ func spawn_note_from_motion_plan(
 		target_marker,
 		motion_plan,
 		NoteJudge.BAD_WINDOW,
-		lane
+		lane,
+		is_chord_note
 	)
 
 	if not setup_succeeded:
@@ -254,7 +256,9 @@ func spawn_note_from_motion_plan(
 		", Teleport count: ",
 		teleports.size(),
 		", Miss window: ",
-		NoteJudge.BAD_WINDOW
+		NoteJudge.BAD_WINDOW,
+		", Chord indicator: ",
+		is_chord_note
 	)
 
 
@@ -264,7 +268,8 @@ func spawn_note_from_motion_plan(
 func spawn_hold_note_from_motion_plans(
 	lane: int,
 	head_motion_plan: Dictionary,
-	tail_motion_plan: Dictionary
+	tail_motion_plan: Dictionary,
+	is_chord_note: bool = false
 ) -> void:
 	if not validate_references():
 		return
@@ -370,7 +375,8 @@ func spawn_hold_note_from_motion_plans(
 		target_marker,
 		head_motion_plan,
 		tail_motion_plan,
-		lane
+		lane,
+		is_chord_note
 	)
 
 	if not setup_succeeded:
@@ -385,7 +391,9 @@ func spawn_hold_note_from_motion_plans(
 		", Hit time: ",
 		hit_time,
 		", End time: ",
-		end_time
+		end_time,
+		", Chord indicator: ",
+		is_chord_note
 	)
 
 

@@ -21,6 +21,12 @@ var spawn_time: float = 0.0
 var is_active: bool = false
 var was_judged: bool = false
 
+var is_chord_note: bool = false
+var chord_indicator: MeshInstance3D
+
+var fade_material: StandardMaterial3D
+var original_material_alpha: float = 1.0
+
 
 func setup(
 	new_gameplay_clock: GameplayClock,
@@ -29,7 +35,8 @@ func setup(
 	new_target_marker: Marker3D,
 	new_motion_plan: Dictionary,
 	new_miss_window: float,
-	new_lane: int
+	new_lane: int,
+	new_is_chord_note: bool = false
 ) -> bool:
 	if new_gameplay_clock == null:
 		push_error(
@@ -115,6 +122,9 @@ func setup(
 		)
 		return false
 
+	if not _ensure_fade_material():
+		return false
+
 	gameplay_clock = new_gameplay_clock
 	note_motion_controller = new_note_motion_controller
 
@@ -122,6 +132,10 @@ func setup(
 
 	miss_window = new_miss_window
 	lane = new_lane
+	is_chord_note = new_is_chord_note
+
+	if not _configure_chord_indicator():
+		return false
 
 	hit_time = float(
 		motion_plan["hit_time"]
@@ -141,7 +155,12 @@ func setup(
 	global_position = spawn_position
 	is_active = true
 
+	var current_time: float = (
+		gameplay_clock.get_gameplay_time()
+	)
+
 	update_position()
+	update_late_window_fade(current_time)
 	return true
 
 
@@ -155,11 +174,12 @@ func _process(_delta: float) -> void:
 	if not gameplay_clock.can_process_gameplay():
 		return
 
-	update_position()
-
 	var current_time: float = (
 		gameplay_clock.get_gameplay_time()
 	)
+
+	update_position()
+	update_late_window_fade(current_time)
 
 	if current_time > hit_time + miss_window:
 		register_miss()
@@ -197,6 +217,108 @@ func update_position() -> void:
 			target_position - spawn_position
 		) * progress
 	)
+
+
+func update_late_window_fade(current_time: float) -> void:
+	if fade_material == null:
+		return
+
+	var late_progress: float = clampf(
+		(current_time - hit_time) / miss_window,
+		0.0,
+		1.0
+	)
+
+	# The note becomes transparent quickly after Hit Time, then slows down.
+	var opacity_multiplier: float = pow(
+		1.0 - late_progress,
+		3.0
+	)
+
+	var color: Color = fade_material.albedo_color
+	color.a = (
+		original_material_alpha
+		* opacity_multiplier
+	)
+	if not is_equal_approx(color.a, fade_material.albedo_color.a):
+		fade_material.albedo_color = color
+
+	if chord_indicator != null and is_chord_note:
+		chord_indicator.set_instance_shader_parameter(
+			"chord_opacity",
+			opacity_multiplier
+		)
+
+
+func _ensure_fade_material() -> bool:
+	if fade_material != null:
+		return true
+
+	if mesh == null:
+		push_error("MovingNote: Mesh has not been assigned.")
+		return false
+
+	if mesh.get_surface_count() <= 0:
+		push_error("MovingNote: Mesh does not contain a surface.")
+		return false
+
+	var source_material := (
+		get_active_material(0) as StandardMaterial3D
+	)
+
+	if source_material == null:
+		push_error(
+			(
+				"MovingNote: A StandardMaterial3D is required "
+				+ "for the late-window fade effect."
+			)
+		)
+		return false
+
+	fade_material = (
+		source_material.duplicate(false)
+		as StandardMaterial3D
+	)
+
+	if fade_material == null:
+		push_error("MovingNote: Failed to duplicate the material.")
+		return false
+
+	fade_material.transparency = (
+		BaseMaterial3D.TRANSPARENCY_ALPHA
+	)
+	fade_material.resource_local_to_scene = true
+	original_material_alpha = fade_material.albedo_color.a
+	material_override = fade_material
+	return true
+
+
+func _configure_chord_indicator() -> bool:
+	chord_indicator = (
+		get_node_or_null("ChordIndicator") as MeshInstance3D
+	)
+
+	if chord_indicator == null:
+		if is_chord_note:
+			push_error(
+				(
+					"MovingNote: ChordIndicator is required "
+					+ "for a Chord Note."
+				)
+			)
+			return false
+
+		return true
+
+	chord_indicator.visible = is_chord_note
+
+	if is_chord_note:
+		chord_indicator.set_instance_shader_parameter(
+			"chord_opacity",
+			1.0
+		)
+
+	return true
 
 
 func register_miss() -> void:

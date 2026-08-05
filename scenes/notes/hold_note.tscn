@@ -2,10 +2,16 @@
 
 [ext_resource type="Script" uid="uid://cfk12sww1bocd" path="res://scripts/gameplay/note/hold_note_moving.gd" id="1_ygu74"]
 [ext_resource type="Material" uid="uid://dx6377ukaeh7f" path="res://assets/materials/note_white_material.tres" id="2_71ly2"]
+[ext_resource type="Material" uid="uid://c6n7s5xy5hgmd" path="res://assets/materials/chord_white_material.tres" id="3_e7t5q"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_ygu74"]
 resource_local_to_scene = true
 size = Vector3(0.1, 1.6, 1.6)
+
+[sub_resource type="QuadMesh" id="QuadMesh_luhqs"]
+size = Vector2(1.6, 1.6)
+center_offset = Vector3(0.05, 0, 0)
+orientation = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_71ly2"]
 resource_local_to_scene = true
@@ -22,6 +28,10 @@ script = ExtResource("1_ygu74")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
 material_override = ExtResource("2_71ly2")
 mesh = SubResource("BoxMesh_ygu74")
+
+[node name="ChordIndicator" type="MeshInstance3D" parent="HeadVisual" unique_id=31139506]
+material_override = ExtResource("3_e7t5q")
+mesh = SubResource("QuadMesh_luhqs")
 
 [node name="TailVisual" type="MeshInstance3D" parent="." unique_id=307147891]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0)

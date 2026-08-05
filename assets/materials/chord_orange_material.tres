@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dj3trqww42yhc"]
+
+[ext_resource type="Shader" uid="uid://16sb64xxam4q" path="res://assets/shaders/chord_indicator.gdshader" id="1_ej6kc"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ej6kc")
+shader_parameter/border_color = Color(1, 0.971, 0.71000004, 0.7058824)
+shader_parameter/border_width = 0.11000000452648
+shader_parameter/emission_energy = 4.00000019
