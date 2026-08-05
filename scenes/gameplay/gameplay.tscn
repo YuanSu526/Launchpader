@@ -298,6 +298,8 @@ script = ExtResource("10_bhb63")
 gameplay_clock = NodePath("../GameplayClock")
 note_spawner = NodePath("../NoteSpawner")
 note_motion_controller = NodePath("../NoteMotionController")
+use_test_chart = null
+print_spawn_events = null
 test_chart_script = ExtResource("9_216mg")
 chart_offset = null
 
@@ -319,6 +321,6 @@ notes_root = NodePath("../Tunnel/Notes")
 
 [node name="NoteMotionController" type="Node" parent="." unique_id=987229136]
 script = ExtResource("12_td3fc")
-base_note_speed = 9.0
+base_note_speed = 8.0
 
 [node name="GameplayState" type="Node" parent="." unique_id=870090017]

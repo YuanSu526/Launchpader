@@ -51,6 +51,9 @@ var head_judgment_time: float = 0.0
 var first_release_time: float = INF
 var failure_reason: String = ""
 
+var is_chord_note: bool = false
+var chord_indicator: MeshInstance3D
+
 var _visuals_are_isolated: bool = false
 var _failed_visual_is_applied: bool = false
 var _isolated_materials: Array[StandardMaterial3D] = []
@@ -78,7 +81,8 @@ func setup(
 	new_target_marker: Marker3D,
 	new_head_motion_plan: Dictionary,
 	new_tail_motion_plan: Dictionary,
-	new_lane: int
+	new_lane: int,
+	new_is_chord_note: bool = false
 ) -> bool:
 	if new_gameplay_clock == null:
 		push_error("HoldNote: Gameplay Clock has not been assigned.")
@@ -166,6 +170,10 @@ func setup(
 	hit_time = new_hit_time
 	end_time = new_end_time
 	hold_spawn_time = new_hold_spawn_time
+	is_chord_note = new_is_chord_note
+
+	if not _configure_chord_indicator():
+		return false
 
 	state = HoldState.APPROACHING
 	is_runtime_active = true
@@ -352,6 +360,10 @@ func set_failed_visual() -> void:
 		)
 		material.albedo_color = failed_color
 
+	_set_chord_indicator_opacity(
+		failed_opacity_multiplier
+	)
+
 	_failed_visual_is_applied = true
 
 
@@ -533,6 +545,44 @@ func _ensure_visual_isolation() -> void:
 		_original_material_alphas.append(material.albedo_color.a)
 
 	_visuals_are_isolated = true
+
+
+func _configure_chord_indicator() -> bool:
+	chord_indicator = (
+		get_node_or_null("HeadVisual/ChordIndicator")
+		as MeshInstance3D
+	)
+
+	if chord_indicator == null:
+		if is_chord_note:
+			push_error(
+				(
+					"HoldNote: HeadVisual/ChordIndicator is required "
+					+ "for a Chord Note."
+				)
+			)
+			return false
+
+		return true
+
+	chord_indicator.visible = is_chord_note
+
+	if is_chord_note:
+		_set_chord_indicator_opacity(1.0)
+
+	return true
+
+
+func _set_chord_indicator_opacity(
+	opacity_multiplier: float
+) -> void:
+	if chord_indicator == null or not is_chord_note:
+		return
+
+	chord_indicator.set_instance_shader_parameter(
+		"chord_opacity",
+		clampf(opacity_multiplier, 0.0, 1.0)
+	)
 
 
 func _make_lane_basis(lane_direction: Vector3) -> Basis:
