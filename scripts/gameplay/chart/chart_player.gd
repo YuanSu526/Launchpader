@@ -9,6 +9,7 @@ const CHORD_TIME_QUANTIZATION: float = 0.00001
 @export var gameplay_clock: GameplayClock
 @export var note_spawner: NoteSpawner
 @export var note_motion_controller: NoteMotionController
+@export var cell_approach_cue_controller: CellApproachCueController
 
 @export_category("Testing")
 @export var use_test_chart: bool = true
@@ -31,6 +32,14 @@ func _ready() -> void:
 	gameplay_clock.clock_started.connect(_on_clock_started)
 	gameplay_clock.clock_stopped.connect(_on_clock_stopped)
 	gameplay_clock.clock_finished.connect(_on_clock_finished)
+
+	if cell_approach_cue_controller == null:
+		push_warning(
+			(
+				"ChartPlayer: Cell Approach Cue Controller has not "
+				+ "been assigned. Notes will play without Approach Cues."
+			)
+		)
 
 	if use_test_chart:
 		load_test_chart()
@@ -179,6 +188,7 @@ func load_chart_events(
 
 
 func unload_chart() -> void:
+	_clear_approach_cues()
 	chart_events.clear()
 	next_event_index = 0
 	is_chart_loaded = false
@@ -908,8 +918,10 @@ func start_chart() -> void:
 		)
 		return
 
+	_clear_approach_cues()
 	next_event_index = 0
 	skip_expired_events()
+	_register_chart_approach_cues()
 
 	print("ChartPlayer: Chart started.")
 
@@ -954,12 +966,15 @@ func spawn_event(event: Dictionary) -> void:
 			"tail_motion_plan"
 		]
 
-		note_spawner.spawn_hold_note_from_motion_plans(
-			lane,
-			head_motion_plan,
-			tail_motion_plan,
-			is_chord_note
+		var spawned_hold_note := (
+			note_spawner.spawn_hold_note_from_motion_plans(
+				lane,
+				head_motion_plan,
+				tail_motion_plan,
+				is_chord_note
+			) as HoldNoteMoving
 		)
+		_bind_event_approach_cue(event, spawned_hold_note)
 
 		if print_spawn_events:
 			print(
@@ -977,11 +992,14 @@ func spawn_event(event: Dictionary) -> void:
 
 	var motion_plan: Dictionary = event["motion_plan"]
 
-	note_spawner.spawn_note_from_motion_plan(
-		lane,
-		motion_plan,
-		is_chord_note
+	var spawned_note := (
+		note_spawner.spawn_note_from_motion_plan(
+			lane,
+			motion_plan,
+			is_chord_note
+		) as MovingNote
 	)
+	_bind_event_approach_cue(event, spawned_note)
 
 	if print_spawn_events:
 		var segments: Array = motion_plan["segments"]
@@ -1250,11 +1268,79 @@ func _on_clock_started() -> void:
 
 
 func _on_clock_stopped() -> void:
+	_clear_approach_cues()
 	next_event_index = 0
 
 
 func _on_clock_finished() -> void:
+	_clear_approach_cues()
 	print("ChartPlayer: Music finished.")
+
+
+func _register_chart_approach_cues() -> void:
+	if not is_instance_valid(cell_approach_cue_controller):
+		return
+
+	var current_time: float = gameplay_clock.get_gameplay_time()
+
+	for event_index: int in range(chart_events.size()):
+		var event: Dictionary = chart_events[event_index]
+		event["_approach_cue_id"] = -1
+		chart_events[event_index] = event
+
+		if not is_valid_note_event(event):
+			continue
+
+		var hit_time: float = float(event["hit_time"])
+
+		if (
+			current_time
+			> hit_time + cell_approach_cue_controller.cue_fade_time
+		):
+			continue
+
+		event["_approach_cue_id"] = (
+			cell_approach_cue_controller.register_event(event)
+		)
+		chart_events[event_index] = event
+
+
+func _bind_event_approach_cue(
+	event: Dictionary,
+	note: Node
+) -> void:
+	if not is_instance_valid(cell_approach_cue_controller):
+		return
+
+	var cue_id: int = int(event.get("_approach_cue_id", -1))
+
+	if cue_id < 0:
+		return
+
+	if note == null:
+		cell_approach_cue_controller.resolve_note(cue_id, false)
+		return
+
+	if not note.has_method("bind_approach_cue"):
+		cell_approach_cue_controller.resolve_note(cue_id, false)
+		push_warning(
+			(
+				"ChartPlayer: Spawned note does not provide "
+				+ "bind_approach_cue()."
+			)
+		)
+		return
+
+	note.call(
+		"bind_approach_cue",
+		cell_approach_cue_controller,
+		cue_id
+	)
+
+
+func _clear_approach_cues() -> void:
+	if is_instance_valid(cell_approach_cue_controller):
+		cell_approach_cue_controller.clear_registered_notes(false)
 
 
 func is_finite_numeric_value(

@@ -24,6 +24,10 @@ var was_judged: bool = false
 var is_chord_note: bool = false
 var chord_indicator: MeshInstance3D
 
+var approach_cue_controller: CellApproachCueController
+var approach_cue_id: int = -1
+var approach_cue_is_resolved: bool = false
+
 var fade_material: StandardMaterial3D
 var original_material_alpha: float = 1.0
 
@@ -348,4 +352,34 @@ func register_miss() -> void:
 		" seconds"
 	)
 
+	resolve_approach_cue(true)
 	queue_free()
+
+
+func bind_approach_cue(
+	new_controller: CellApproachCueController,
+	new_cue_id: int
+) -> void:
+	if new_controller == null or new_cue_id < 0:
+		return
+
+	approach_cue_controller = new_controller
+	approach_cue_id = new_cue_id
+	approach_cue_is_resolved = false
+
+
+func resolve_approach_cue(use_fade: bool = true) -> void:
+	if approach_cue_is_resolved or approach_cue_id < 0:
+		return
+
+	approach_cue_is_resolved = true
+
+	if is_instance_valid(approach_cue_controller):
+		approach_cue_controller.resolve_note(
+			approach_cue_id,
+			use_fade
+		)
+
+
+func _exit_tree() -> void:
+	resolve_approach_cue(false)

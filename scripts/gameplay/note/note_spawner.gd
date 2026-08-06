@@ -123,7 +123,7 @@ func spawn_note_from_motion_plan(
 	lane: int,
 	motion_plan: Dictionary,
 	is_chord_note: bool = false
-) -> void:
+):
 	if not validate_references():
 		return
 
@@ -260,6 +260,7 @@ func spawn_note_from_motion_plan(
 		", Chord indicator: ",
 		is_chord_note
 	)
+	return note
 
 
 # Runtime entry point for a compiled default or custom-motion Hold Event.
@@ -270,7 +271,7 @@ func spawn_hold_note_from_motion_plans(
 	head_motion_plan: Dictionary,
 	tail_motion_plan: Dictionary,
 	is_chord_note: bool = false
-) -> void:
+):
 	if not validate_references():
 		return
 
@@ -395,6 +396,7 @@ func spawn_hold_note_from_motion_plans(
 		", Chord indicator: ",
 		is_chord_note
 	)
+	return hold_note
 
 
 func get_lane_markers(

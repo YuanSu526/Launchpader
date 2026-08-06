@@ -1,9 +1,11 @@
-[gd_scene format=3 uid="uid://xk4b08vhyuti"]
+[gd_scene format=4 uid="uid://xk4b08vhyuti"]
 
 [ext_resource type="Script" uid="uid://b3lehdweydopt" path="res://scripts/development/aligns/surface_cell_align.gd" id="1_x0t60"]
+[ext_resource type="Script" uid="uid://3wsy35bhihy4" path="res://scripts/development/aligns/unified_base_grid_generator.gd" id="2_2eo0c"]
 [ext_resource type="Script" uid="uid://bxwtco4c7ru2b" path="res://scripts/gameplay/player/cell_input_controller.gd" id="2_2p25t"]
 [ext_resource type="Script" uid="uid://bj6dcqoye611v" path="res://scripts/development/aligns/note_targets_align.gd.gd" id="3_2p25t"]
 [ext_resource type="Script" uid="uid://bn7l3rg5a8n86" path="res://scripts/development/automatic_input_cell_controller.gd" id="3_krs01"]
+[ext_resource type="Script" uid="uid://byf5jyd1edfvm" path="res://scripts/development/aligns/cell_approach_cue_generator.gd" id="3_pimn4"]
 [ext_resource type="Script" uid="uid://1bxycel7o324" path="res://scripts/development/aligns/note_spawnpoints_align.gd" id="4_m3hu3"]
 [ext_resource type="AudioStream" uid="uid://d1k813wwxlu7s" path="res://assets/audios/Megalovania-60.mp3" id="5_216mg"]
 [ext_resource type="PackedScene" uid="uid://ksjyu0xc4v36" path="res://scenes/notes/hold_note.tscn" id="5_krs01"]
@@ -15,6 +17,7 @@
 [ext_resource type="Script" uid="uid://dy7b8ivh4oiq3" path="res://scripts/gameplay/note/note_spawner.gd" id="10_lb4ud"]
 [ext_resource type="Script" uid="uid://cyo6yu5qvt0wv" path="res://scripts/gameplay/note/note_judge.gd" id="12_i6m2i"]
 [ext_resource type="Script" uid="uid://d1to67uy0xs77" path="res://scripts/gameplay/note_motion/note_motion_controller.gd" id="12_td3fc"]
+[ext_resource type="Script" uid="uid://biantrwr72cnr" path="res://scripts/gameplay/visual/cell_approach_cue_controller.gd" id="18_moho6"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_na5sn"]
 shading_mode = 0
@@ -29,6 +32,396 @@ albedo_color = Color(0.6627451, 0.69803923, 0.7607843, 0.05882353)
 
 [sub_resource type="BoxMesh" id="BoxMesh_2gt0u"]
 size = Vector3(0.02, 1.75, 1.75)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2eo0c"]
+resource_name = "UnifiedBaseGridDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.8, 0.85490197, 1, 0.078431375)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_pimn4"]
+resource_name = "UnifiedBaseGridMesh"
+_surfaces = [{
+"aabb": AABB(0.007999999, -3.8999999, -3.9, 1e-05, 7.8, 7.8),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD/Lt3w/AAAAAMu3fD8AAAAANEhDPwAAgD80SEM/AACAP8u3PD8AAAAAy7c8PwAAAAA1SAM/AACAPzVIAz8AAIA/lm/5PgAAAACWb/k+AAAAAGiQhj4AAIA/aJCGPgAAgD8t33I+AAAAAC3fcj4AAAAAFA1SPAAAgD8UDVI8AACAPwAAAAAAAAAAAAAAAAAAAADLt3w/FA1SPMu3fD8UDVI8NEhDPwAAAAA0SEM/AAAAAMu3PD8UDVI8y7c8PxQNUjw1SAM/AAAAADVIAz8AAAAAlm/5PhQNUjyWb/k+FA1SPGiQhj4AAAAAaJCGPgAAAAAt33I+FA1SPC3fcj4UDVI8FA1SPAAAAAAUDVI8Ld9yPsu3fD9okIY+y7d8P2iQhj40SEM/Ld9yPjRIQz8t33I+y7c8P2iQhj7Ltzw/aJCGPjVIAz8t33I+NUgDPy3fcj6Wb/k+aJCGPpZv+T5okIY+aJCGPi3fcj5okIY+Ld9yPi3fcj5okIY+Ld9yPmiQhj4UDVI8Ld9yPhQNUjyWb/k+y7d8PzVIAz/Lt3w/NUgDPzRIQz+Wb/k+NEhDP5Zv+T7Ltzw/NUgDP8u3PD81SAM/NUgDP5Zv+T41SAM/lm/5PpZv+T41SAM/lm/5PjVIAz9okIY+lm/5PmiQhj6Wb/k+Ld9yPjVIAz8t33I+NUgDPxQNUjyWb/k+FA1SPMu3PD/Lt3w/NEhDP8u3fD80SEM/NEhDP8u3PD80SEM/y7c8P8u3PD80SEM/y7c8PzRIQz81SAM/y7c8PzVIAz/Ltzw/lm/5PjRIQz+Wb/k+NEhDP2iQhj7Ltzw/aJCGPsu3PD8t33I+NEhDPy3fcj40SEM/FA1SPMu3PD8UDVI8y7d8P8u3fD8AAIA/y7d8PwAAgD80SEM/y7d8PzRIQz/Lt3w/y7c8PwAAgD/Ltzw/AACAPzVIAz/Lt3w/NUgDP8u3fD+Wb/k+AACAP5Zv+T4AAIA/aJCGPsu3fD9okIY+y7d8Py3fcj4AAIA/Ld9yPgAAgD8UDVI8y7d8PxQNUjw="),
+"format": 34359742487,
+"index_count": 150,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8AEAARABIAEAASABMAFAAVABYAFAAWABcAGAAZABoAGAAaABsAHAAdAB4AHAAeAB8AIAAhACIAIAAiACMAJAAlACYAJAAmACcAKAApACoAKAAqACsALAAtAC4ALAAuAC8AMAAxADIAMAAyADMANAA1ADYANAA2ADcAOAA5ADoAOAA6ADsAPAA9AD4APAA+AD8AQABBAEIAQABCAEMARABFAEYARABGAEcASABJAEoASABKAEsATABNAE4ATABOAE8AUABRAFIAUABSAFMAVABVAFYAVABWAFcAWABZAFoAWABaAFsAXABdAF4AXABeAF8AYABhAGIAYABiAGMA"),
+"material": SubResource("StandardMaterial3D_2eo0c"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 100,
+"vertex_data": PackedByteArray("bhIDPJmZecCamXnAbhIDPJqZeUCamXnAbhIDPJqZeUAzM3PAbhIDPJmZecAzM3PAbhIDPJmZecAzMwPAbhIDPJqZeUAzMwPAbhIDPJqZeUDNzOy/bhIDPJmZecDNzOy/bhIDPJmZecDgzMy9bhIDPJqZeUDgzMy9bhIDPJqZeUDgzMw9bhIDPJmZecDgzMw9bhIDPJmZecDOzOw/bhIDPJqZeUDOzOw/bhIDPJqZeUAzMwNAbhIDPJmZecAzMwNAbhIDPJmZecAzM3NAbhIDPJqZeUAzM3NAbhIDPJqZeUCZmXlAbhIDPJmZecCZmXlAbhIDPJmZecAzM3PAbhIDPDMzc8AzM3PAbhIDPDMzc8AzMwPAbhIDPJmZecAzMwPAbhIDPJmZecDNzOy/bhIDPDMzc8DNzOy/bhIDPDMzc8DgzMy9bhIDPJmZecDgzMy9bhIDPJmZecDgzMw9bhIDPDMzc8DgzMw9bhIDPDMzc8DOzOw/bhIDPJmZecDOzOw/bhIDPJmZecAzMwNAbhIDPDMzc8AzMwNAbhIDPDMzc8AzM3NAbhIDPJmZecAzM3NAbhIDPDMzA8AzM3PAbhIDPM7M7L8zM3PAbhIDPM7M7L8zMwPAbhIDPDMzA8AzMwPAbhIDPDMzA8DNzOy/bhIDPM7M7L/NzOy/bhIDPM7M7L/gzMy9bhIDPDMzA8DgzMy9bhIDPDMzA8DgzMw9bhIDPM7M7L/gzMw9bhIDPM7M7L/OzOw/bhIDPDMzA8DOzOw/bhIDPDMzA8AzMwNAbhIDPM7M7L8zMwNAbhIDPM7M7L8zM3NAbhIDPDMzA8AzM3NAbhIDPODMzL0zM3PAbhIDPODMzD0zM3PAbhIDPODMzD0zMwPAbhIDPODMzL0zMwPAbhIDPODMzL3NzOy/bhIDPODMzD3NzOy/bhIDPODMzD3gzMy9bhIDPODMzL3gzMy9bhIDPODMzL3gzMw9bhIDPODMzD3gzMw9bhIDPODMzD3OzOw/bhIDPODMzL3OzOw/bhIDPODMzL0zMwNAbhIDPODMzD0zMwNAbhIDPODMzD0zM3NAbhIDPODMzL0zM3NAbhIDPM3M7D8zM3PAbhIDPDMzA0AzM3PAbhIDPDMzA0AzMwPAbhIDPM3M7D8zMwPAbhIDPM3M7D/NzOy/bhIDPDMzA0DNzOy/bhIDPDMzA0DgzMy9bhIDPM3M7D/gzMy9bhIDPM3M7D/gzMw9bhIDPDMzA0DgzMw9bhIDPDMzA0DOzOw/bhIDPM3M7D/OzOw/bhIDPM3M7D8zMwNAbhIDPDMzA0AzMwNAbhIDPDMzA0AzM3NAbhIDPM3M7D8zM3NAbhIDPDMzc0AzM3PAbhIDPJqZeUAzM3PAbhIDPJqZeUAzMwPAbhIDPDMzc0AzMwPAbhIDPDMzc0DNzOy/bhIDPJqZeUDNzOy/bhIDPJqZeUDgzMy9bhIDPDMzc0DgzMy9bhIDPDMzc0DgzMw9bhIDPJqZeUDgzMw9bhIDPJqZeUDOzOw/bhIDPDMzc0DOzOw/bhIDPDMzc0AzMwNAbhIDPJqZeUAzMwNAbhIDPJqZeUAzM3NAbhIDPDMzc0AzM3NA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_moho6"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_uqtxl"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.97499996, -0.975, 1e-05, 1.95, 1.95),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_moho6"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJmZeb8AAGA/pptEPJqZeT8AAGA/pptEPJqZeT+ZmXk/pptEPJmZeb+ZmXk/pptEPJmZeb+amXm/pptEPJqZeT+amXm/pptEPJqZeT8AAGC/pptEPJmZeb8AAGC/pptEPJmZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJmZeb8AAGA/pptEPAAAYD8AAGC/pptEPJqZeT8AAGC/pptEPJqZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r4rys"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_kq854"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.97499996, -0.97499996, 1e-05, 1.95, 1.95),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_r4rys"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJmZeb8AAGA/pptEPJqZeT8AAGA/pptEPJqZeT+cmXk/pptEPJmZeb+cmXk/pptEPJmZeb+ZmXm/pptEPJqZeT+ZmXm/pptEPJqZeT8AAGC/pptEPJmZeb8AAGC/pptEPJmZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJmZeb8AAGA/pptEPAAAYD8AAGC/pptEPJqZeT8AAGC/pptEPJqZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4haps"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_7cr05"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.97499996, -0.97500014, 1e-05, 1.95, 1.95),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_4haps"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJmZeb8AAGA/pptEPJqZeT8AAGA/pptEPJqZeT+YmXk/pptEPJmZeb+YmXk/pptEPJmZeb+cmXm/pptEPJqZeT+cmXm/pptEPJqZeT8AAGC/pptEPJmZeb8AAGC/pptEPJmZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJmZeb8AAGA/pptEPAAAYD8AAGC/pptEPJqZeT8AAGC/pptEPJqZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sxh0i"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_c6mtg"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.97499996, -0.9749999, 1e-05, 1.95, 1.9499999),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_sxh0i"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJmZeb8AAGA/pptEPJqZeT8AAGA/pptEPJqZeT+amXk/pptEPJmZeb+amXk/pptEPJmZeb+YmXm/pptEPJqZeT+YmXm/pptEPJqZeT8AAGC/pptEPJmZeb8AAGC/pptEPJmZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJmZeb8AAGA/pptEPAAAYD8AAGC/pptEPJqZeT8AAGC/pptEPJqZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l0mho"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ol8dy"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.97500014, -0.975, 1e-05, 1.95, 1.95),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_l0mho"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJyZeb8AAGA/pptEPJmZeT8AAGA/pptEPJmZeT+ZmXk/pptEPJyZeb+ZmXk/pptEPJyZeb+amXm/pptEPJmZeT+amXm/pptEPJmZeT8AAGC/pptEPJyZeb8AAGC/pptEPJyZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJyZeb8AAGA/pptEPAAAYD8AAGC/pptEPJmZeT8AAGC/pptEPJmZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uk6ut"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_llpom"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.97500014, -0.97499996, 1e-05, 1.95, 1.95),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_uk6ut"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJyZeb8AAGA/pptEPJmZeT8AAGA/pptEPJmZeT+cmXk/pptEPJyZeb+cmXk/pptEPJyZeb+ZmXm/pptEPJmZeT+ZmXm/pptEPJmZeT8AAGC/pptEPJyZeb8AAGC/pptEPJyZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJyZeb8AAGA/pptEPAAAYD8AAGC/pptEPJmZeT8AAGC/pptEPJmZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_asbid"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_n60wt"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.97500014, -0.97500014, 1e-05, 1.95, 1.95),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_asbid"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJyZeb8AAGA/pptEPJmZeT8AAGA/pptEPJmZeT+YmXk/pptEPJyZeb+YmXk/pptEPJyZeb+cmXm/pptEPJmZeT+cmXm/pptEPJmZeT8AAGC/pptEPJyZeb8AAGC/pptEPJyZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJyZeb8AAGA/pptEPAAAYD8AAGC/pptEPJmZeT8AAGC/pptEPJmZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mxqw2"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_cwhvl"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.97500014, -0.9749999, 1e-05, 1.95, 1.9499999),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_mxqw2"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJyZeb8AAGA/pptEPJmZeT8AAGA/pptEPJmZeT+amXk/pptEPJyZeb+amXk/pptEPJyZeb+YmXm/pptEPJmZeT+YmXm/pptEPJmZeT8AAGC/pptEPJyZeb8AAGC/pptEPJyZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJyZeb8AAGA/pptEPAAAYD8AAGC/pptEPJmZeT8AAGC/pptEPJmZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2aaaq"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_x5rhx"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.9749999, -0.975, 1e-05, 1.95, 1.95),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_2aaaq"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJiZeb8AAGA/pptEPJyZeT8AAGA/pptEPJyZeT+ZmXk/pptEPJiZeb+ZmXk/pptEPJiZeb+amXm/pptEPJyZeT+amXm/pptEPJyZeT8AAGC/pptEPJiZeb8AAGC/pptEPJiZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJiZeb8AAGA/pptEPAAAYD8AAGC/pptEPJyZeT8AAGC/pptEPJyZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xy201"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_sa0aj"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.9749999, -0.97499996, 1e-05, 1.95, 1.95),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_xy201"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJiZeb8AAGA/pptEPJyZeT8AAGA/pptEPJyZeT+cmXk/pptEPJiZeb+cmXk/pptEPJiZeb+ZmXm/pptEPJyZeT+ZmXm/pptEPJyZeT8AAGC/pptEPJiZeb8AAGC/pptEPJiZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJiZeb8AAGA/pptEPAAAYD8AAGC/pptEPJyZeT8AAGC/pptEPJyZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fjii2"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_3maud"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.9749999, -0.97500014, 1e-05, 1.95, 1.95),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_fjii2"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJiZeb8AAGA/pptEPJyZeT8AAGA/pptEPJyZeT+YmXk/pptEPJiZeb+YmXk/pptEPJiZeb+cmXm/pptEPJyZeT+cmXm/pptEPJyZeT8AAGC/pptEPJiZeb8AAGC/pptEPJiZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJiZeb8AAGA/pptEPAAAYD8AAGC/pptEPJyZeT8AAGC/pptEPJyZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a3v0j"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ws4do"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.9749999, -0.9749999, 1e-05, 1.95, 1.9499999),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_a3v0j"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJiZeb8AAGA/pptEPJyZeT8AAGA/pptEPJyZeT+amXk/pptEPJiZeb+amXk/pptEPJiZeb+YmXm/pptEPJyZeT+YmXm/pptEPJyZeT8AAGC/pptEPJiZeb8AAGC/pptEPJiZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJiZeb8AAGA/pptEPAAAYD8AAGC/pptEPJyZeT8AAGC/pptEPJyZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_johl0"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_s3n2m"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.975, -0.975, 1e-05, 1.9499999, 1.95),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_johl0"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJqZeb8AAGA/pptEPJiZeT8AAGA/pptEPJiZeT+ZmXk/pptEPJqZeb+ZmXk/pptEPJqZeb+amXm/pptEPJiZeT+amXm/pptEPJiZeT8AAGC/pptEPJqZeb8AAGC/pptEPJqZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJqZeb8AAGA/pptEPAAAYD8AAGC/pptEPJiZeT8AAGC/pptEPJiZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7n2pn"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_d2jn2"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.975, -0.97499996, 1e-05, 1.9499999, 1.95),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_7n2pn"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJqZeb8AAGA/pptEPJiZeT8AAGA/pptEPJiZeT+cmXk/pptEPJqZeb+cmXk/pptEPJqZeb+ZmXm/pptEPJiZeT+ZmXm/pptEPJiZeT8AAGC/pptEPJqZeb8AAGC/pptEPJqZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJqZeb8AAGA/pptEPAAAYD8AAGC/pptEPJiZeT8AAGC/pptEPJiZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p2e68"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_w5ixv"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.975, -0.97500014, 1e-05, 1.9499999, 1.95),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_p2e68"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJqZeb8AAGA/pptEPJiZeT8AAGA/pptEPJiZeT+YmXk/pptEPJqZeb+YmXk/pptEPJqZeb+cmXm/pptEPJiZeT+cmXm/pptEPJiZeT8AAGC/pptEPJqZeb8AAGC/pptEPJqZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJqZeb8AAGA/pptEPAAAYD8AAGC/pptEPJiZeT8AAGC/pptEPJiZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oiqbo"]
+resource_local_to_scene = true
+resource_name = "CellApproachCueDefaultMaterial"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.88, 0.914, 1, 0.27450982)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_srwut"]
+resource_name = "CellApproachCueMesh"
+_surfaces = [{
+"aabb": AABB(0.012, -0.975, -0.9749999, 1e-05, 1.9499999, 1.9499999),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_oiqbo"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("pptEPJqZeb8AAGA/pptEPJiZeT8AAGA/pptEPJiZeT+amXk/pptEPJqZeb+amXk/pptEPJqZeb+YmXm/pptEPJiZeT+YmXm/pptEPJiZeT8AAGC/pptEPJqZeb8AAGC/pptEPJqZeb8AAGC/pptEPAAAYL8AAGC/pptEPAAAYL8AAGA/pptEPJqZeb8AAGA/pptEPAAAYD8AAGC/pptEPJiZeT8AAGC/pptEPJiZeT8AAGA/pptEPAAAYD8AAGA/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78=")
+}]
 
 [node name="Gameplay" type="Node3D" unique_id=1806128685]
 
@@ -163,11 +556,156 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.925, 2.925)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
+[node name="GridVisuals" type="Node3D" parent="Tunnel/JudgmentSurface" unique_id=1451139773]
+
+[node name="UnifiedBaseGrid" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals" unique_id=1878452434 node_paths=PackedStringArray("cells_root")]
+mesh = SubResource("ArrayMesh_pimn4")
+script = ExtResource("2_2eo0c")
+cells_root = NodePath("../../Cells")
+default_grid_color = Color(0.8, 0.85490197, 1, 0.078431375)
+default_emission_energy = 0.0
+generate_at_runtime = true
+
+[node name="CellApproachCues" type="Node3D" parent="Tunnel/JudgmentSurface/GridVisuals" unique_id=793573841 node_paths=PackedStringArray("cells_root")]
+script = ExtResource("3_pimn4")
+cells_root = NodePath("../../Cells")
+default_cue_color = Color(1, 0.972549, 0.8784314, 0.15686275)
+default_emission_energy = 0.0
+
+[node name="Cue00" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=504458911]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.925, -2.925)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_uqtxl")
+metadata/approach_cue_generated = true
+metadata/lane_index = 0
+metadata/source_cell = "Cell00"
+
+[node name="Cue01" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=788805775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.925, -0.975)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_kq854")
+metadata/approach_cue_generated = true
+metadata/lane_index = 1
+metadata/source_cell = "Cell01"
+
+[node name="Cue02" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=390691595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.925, 0.975)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_7cr05")
+metadata/approach_cue_generated = true
+metadata/lane_index = 2
+metadata/source_cell = "Cell02"
+
+[node name="Cue03" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=1301765539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.925, 2.925)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_c6mtg")
+metadata/approach_cue_generated = true
+metadata/lane_index = 3
+metadata/source_cell = "Cell03"
+
+[node name="Cue04" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=789334238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, -2.925)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_ol8dy")
+metadata/approach_cue_generated = true
+metadata/lane_index = 4
+metadata/source_cell = "Cell04"
+
+[node name="Cue05" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=308577266]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, -0.975)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_llpom")
+metadata/approach_cue_generated = true
+metadata/lane_index = 5
+metadata/source_cell = "Cell05"
+
+[node name="Cue06" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=660711528]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, 0.975)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_n60wt")
+metadata/approach_cue_generated = true
+metadata/lane_index = 6
+metadata/source_cell = "Cell06"
+
+[node name="Cue07" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=1447514792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, 2.925)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_cwhvl")
+metadata/approach_cue_generated = true
+metadata/lane_index = 7
+metadata/source_cell = "Cell07"
+
+[node name="Cue08" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=2036842279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.975, -2.925)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_x5rhx")
+metadata/approach_cue_generated = true
+metadata/lane_index = 8
+metadata/source_cell = "Cell08"
+
+[node name="Cue09" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=1418842214]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.975, -0.975)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_sa0aj")
+metadata/approach_cue_generated = true
+metadata/lane_index = 9
+metadata/source_cell = "Cell09"
+
+[node name="Cue10" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=170865229]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.975, 0.975)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_3maud")
+metadata/approach_cue_generated = true
+metadata/lane_index = 10
+metadata/source_cell = "Cell10"
+
+[node name="Cue11" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=183408634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.975, 2.925)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_ws4do")
+metadata/approach_cue_generated = true
+metadata/lane_index = 11
+metadata/source_cell = "Cell11"
+
+[node name="Cue12" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=1629160179]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.925, -2.925)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_s3n2m")
+metadata/approach_cue_generated = true
+metadata/lane_index = 12
+metadata/source_cell = "Cell12"
+
+[node name="Cue13" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=1431961660]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.925, -0.975)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_d2jn2")
+metadata/approach_cue_generated = true
+metadata/lane_index = 13
+metadata/source_cell = "Cell13"
+
+[node name="Cue14" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=300570698]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.925, 0.975)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_w5ixv")
+metadata/approach_cue_generated = true
+metadata/lane_index = 14
+metadata/source_cell = "Cell14"
+
+[node name="Cue15" type="MeshInstance3D" parent="Tunnel/JudgmentSurface/GridVisuals/CellApproachCues" unique_id=486993253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.925, 2.925)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_srwut")
+metadata/approach_cue_generated = true
+metadata/lane_index = 15
+metadata/source_cell = "Cell15"
+
 [node name="CellInputController" type="Node" parent="Tunnel/JudgmentSurface" unique_id=151809178 node_paths=PackedStringArray("cells_root", "note_judge")]
 script = ExtResource("2_2p25t")
 cells_root = NodePath("../Cells")
 note_judge = NodePath("../../../NoteJudge")
 inactive_color = Color(0.6627451, 0.69803923, 0.7607843, 0.05882353)
+active_color = Color(0.87, 0.9176667, 1, 0.19607843)
 
 [node name="AutomaticCellInputController" type="Node" parent="Tunnel/JudgmentSurface" unique_id=688119175 node_paths=PackedStringArray("gameplay_clock", "chart_player", "cell_input_controller")]
 script = ExtResource("3_krs01")
@@ -293,11 +831,12 @@ script = ExtResource("7_gh441")
 script = ExtResource("9_elju3")
 music_player = NodePath("../MusicPlayer")
 
-[node name="ChartPlayer" type="Node" parent="." unique_id=726242177 node_paths=PackedStringArray("gameplay_clock", "note_spawner", "note_motion_controller")]
+[node name="ChartPlayer" type="Node" parent="." unique_id=726242177 node_paths=PackedStringArray("gameplay_clock", "note_spawner", "note_motion_controller", "cell_approach_cue_controller")]
 script = ExtResource("10_bhb63")
 gameplay_clock = NodePath("../GameplayClock")
 note_spawner = NodePath("../NoteSpawner")
 note_motion_controller = NodePath("../NoteMotionController")
+cell_approach_cue_controller = NodePath("../CellApproachCueController")
 use_test_chart = null
 print_spawn_events = null
 test_chart_script = ExtResource("9_216mg")
@@ -322,5 +861,14 @@ notes_root = NodePath("../Tunnel/Notes")
 [node name="NoteMotionController" type="Node" parent="." unique_id=987229136]
 script = ExtResource("12_td3fc")
 base_note_speed = 8.0
+
+[node name="CellApproachCueController" type="Node" parent="." unique_id=3415306 node_paths=PackedStringArray("gameplay_clock", "cue_root")]
+script = ExtResource("18_moho6")
+gameplay_clock = NodePath("../GameplayClock")
+cue_root = NodePath("../Tunnel/JudgmentSurface/GridVisuals/CellApproachCues")
+cue_lead_time = 0.25
+cue_fade_time = 0.09999999999999999
+resolved_fade_time = 0.1
+maximum_visible_strength = 0.7
 
 [node name="GameplayState" type="Node" parent="." unique_id=870090017]

@@ -3,4 +3,4 @@
 [resource]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.7826, 0.80324, 0.86, 0.43137255)
+albedo_color = Color(0.78431374, 0.8039216, 0.85882354, 0.43137255)

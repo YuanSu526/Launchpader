@@ -129,6 +129,7 @@ func try_hit(lane: int) -> void:
 	var tap_note := note_to_judge as MovingNote
 
 	if tap_note != null:
+		tap_note.resolve_approach_cue(true)
 		tap_note.was_judged = true
 		tap_note.is_active = false
 		tap_note.queue_free()

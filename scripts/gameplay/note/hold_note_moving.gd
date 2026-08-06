@@ -54,6 +54,10 @@ var failure_reason: String = ""
 var is_chord_note: bool = false
 var chord_indicator: MeshInstance3D
 
+var approach_cue_controller: CellApproachCueController
+var approach_cue_id: int = -1
+var approach_cue_is_resolved: bool = false
+
 var _visuals_are_isolated: bool = false
 var _failed_visual_is_applied: bool = false
 var _isolated_materials: Array[StandardMaterial3D] = []
@@ -227,6 +231,7 @@ func _update_state(current_time: float) -> void:
 		if current_time > hit_time + NoteJudge.BAD_WINDOW:
 			head_judgment = "Miss"
 			head_judgment_time = current_time
+			resolve_approach_cue(true)
 			enter_failed_playback("Head Miss")
 		return
 
@@ -274,6 +279,7 @@ func register_head_judgment(
 
 	head_judgment = judgment_name
 	head_judgment_time = judgment_time
+	resolve_approach_cue(true)
 	snap_head_to_judgment_point()
 
 	if judgment_name == "Bad":
@@ -618,4 +624,34 @@ func _despawn() -> void:
 
 	state = HoldState.DESPAWNED
 	is_runtime_active = false
+	resolve_approach_cue(false)
 	queue_free()
+
+
+func bind_approach_cue(
+	new_controller: CellApproachCueController,
+	new_cue_id: int
+) -> void:
+	if new_controller == null or new_cue_id < 0:
+		return
+
+	approach_cue_controller = new_controller
+	approach_cue_id = new_cue_id
+	approach_cue_is_resolved = false
+
+
+func resolve_approach_cue(use_fade: bool = true) -> void:
+	if approach_cue_is_resolved or approach_cue_id < 0:
+		return
+
+	approach_cue_is_resolved = true
+
+	if is_instance_valid(approach_cue_controller):
+		approach_cue_controller.resolve_note(
+			approach_cue_id,
+			use_fade
+		)
+
+
+func _exit_tree() -> void:
+	resolve_approach_cue(false)
