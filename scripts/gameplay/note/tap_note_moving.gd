@@ -232,7 +232,7 @@ func update_late_window_fade(current_time: float) -> void:
 	# The note becomes transparent quickly after Hit Time, then slows down.
 	var opacity_multiplier: float = pow(
 		1.0 - late_progress,
-		3.0
+		12.0
 	)
 
 	var color: Color = fade_material.albedo_color

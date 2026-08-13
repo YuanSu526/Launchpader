@@ -6,7 +6,7 @@
 
 [sub_resource type="BoxMesh" id="BoxMesh_ygu74"]
 resource_local_to_scene = true
-size = Vector3(0.1, 1.6, 1.6)
+size = Vector3(0.05, 1.6, 1.6)
 
 [sub_resource type="QuadMesh" id="QuadMesh_luhqs"]
 size = Vector2(1.6, 1.6)
@@ -15,11 +15,11 @@ orientation = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_71ly2"]
 resource_local_to_scene = true
-size = Vector3(0.1, 1.6, 1.6)
+size = Vector3(0.05, 1.6, 1.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_e7t5q"]
 resource_local_to_scene = true
-size = Vector3(1.9, 1.6, 1.6)
+size = Vector3(2, 1.6, 1.6)
 
 [node name="HoldNote" type="Node3D" unique_id=1781373193]
 script = ExtResource("1_ygu74")
