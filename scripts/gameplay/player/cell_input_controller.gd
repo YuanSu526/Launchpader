@@ -2,12 +2,8 @@ extends Node
 
 
 @export_category("References")
-@export var cells_root: Node3D
+@export var grid_lights: GridLightController
 @export var note_judge: NoteJudge
-
-@export_category("Cell Appearance")
-@export var inactive_color: Color = Color(0.661, 0.697, 0.76, 0.059)
-@export var active_color: Color = Color(0.87, 0.918, 1.0, 0.275)
 
 
 const CELL_ACTIONS: Array[StringName] = [
@@ -33,58 +29,6 @@ const CELL_ACTIONS: Array[StringName] = [
 ]
 
 
-var cell_materials: Array[StandardMaterial3D] = []
-
-
-func _ready() -> void:
-	print("CellInputController started")
-
-	if cells_root == null:
-		push_error("CellInputController: Cells Root has not been assigned.")
-		return
-
-	if note_judge == null:
-		push_error("CellInputController: Note Judge has not been assigned.")
-		return
-
-	var template_cell: MeshInstance3D = (
-		cells_root.get_node_or_null("Cell00") as MeshInstance3D
-	)
-
-	if template_cell == null:
-		push_error("CellInputController: Cell00 could not be found.")
-		return
-
-	var template_material: StandardMaterial3D = (
-		template_cell.material_override as StandardMaterial3D
-	)
-
-	if template_material == null:
-		push_error(
-			"CellInputController: Cell00 needs a StandardMaterial3D "
-			+ "in Material Override."
-		)
-		return
-
-	for index: int in range(CELL_ACTIONS.size()):
-		var cell_name: String = "Cell%02d" % index
-		var cell: MeshInstance3D = (
-			cells_root.get_node_or_null(cell_name) as MeshInstance3D
-		)
-
-		if cell == null:
-			push_error("%s could not be found." % cell_name)
-			return
-
-		var unique_material: StandardMaterial3D = (
-			template_material.duplicate() as StandardMaterial3D
-		)
-
-		unique_material.albedo_color = inactive_color
-		cell.material_override = unique_material
-		cell_materials.append(unique_material)
-
-
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.echo:
 		return
@@ -100,6 +44,7 @@ func _input(event: InputEvent) -> void:
 			# 才将该 Lane 视为松开。
 			if not Input.is_action_pressed(action):
 				handle_cell_released(index)
+
 
 func handle_cell_pressed(index: int) -> void:
 	set_cell_active(index, true)
@@ -123,8 +68,5 @@ func handle_cell_released(index: int) -> void:
 
 
 func set_cell_active(index: int, active: bool) -> void:
-	if index < 0 or index >= cell_materials.size():
-		return
-
-	var material: StandardMaterial3D = cell_materials[index]
-	material.albedo_color = active_color if active else inactive_color
+	if grid_lights != null:
+		grid_lights.set_input(index, active)

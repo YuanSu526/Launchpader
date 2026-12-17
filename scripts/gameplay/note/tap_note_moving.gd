@@ -2,6 +2,9 @@ class_name MovingNote
 extends MeshInstance3D
 
 
+signal result(note: Node, event_type: String, grade: String, time: float)
+
+var note_id: String = ""
 var gameplay_clock: GameplayClock
 var note_motion_controller: NoteMotionController
 
@@ -338,6 +341,7 @@ func register_miss() -> void:
 		current_time - hit_time
 	)
 
+	result.emit(self, "tap_miss", "Miss", current_time)
 	print(
 		"Note missed on lane ",
 		lane,

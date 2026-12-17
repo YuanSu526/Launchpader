@@ -13,7 +13,7 @@ extends Node
 @export_category("Note")
 @export var note_scene: PackedScene
 @export var hold_note_scene: PackedScene
-@export_range(0.0, 1.0, 0.01) var center_note_darkening: float = -0.25
+@export_range(-1.0, 1.0, 0.05) var center_note_darkening: float = -0.25
 
 
 func _lane_darkening(lane: int) -> float:
@@ -76,6 +76,15 @@ func validate_references() -> bool:
 	return true
 
 
+func clear_notes() -> void:
+	if notes_root == null:
+		return
+	for child: Node in notes_root.get_children():
+		if child is MovingNote or child is HoldNoteMoving:
+			notes_root.remove_child(child)
+			child.queue_free()
+
+
 func get_current_gameplay_time() -> float:
 	if gameplay_clock == null:
 		push_error(
@@ -127,7 +136,8 @@ func get_travel_displacement(
 func spawn_note_from_motion_plan(
 	lane: int,
 	motion_plan: Dictionary,
-	is_chord_note: bool = false
+	is_chord_note: bool = false,
+	note_id: String = ""
 ) -> void:
 	if not validate_references():
 		return
@@ -223,6 +233,8 @@ func spawn_note_from_motion_plan(
 		)
 		return
 
+	note.note_id = note_id
+	note.result.connect(note_judge.report_result)
 	notes_root.add_child(note)
 
 	var setup_succeeded: bool = note.setup(
@@ -275,7 +287,8 @@ func spawn_hold_note_from_motion_plans(
 	lane: int,
 	head_motion_plan: Dictionary,
 	tail_motion_plan: Dictionary,
-	is_chord_note: bool = false
+	is_chord_note: bool = false,
+	note_id: String = ""
 ) -> void:
 	if not validate_references():
 		return
@@ -371,6 +384,8 @@ func spawn_hold_note_from_motion_plans(
 		)
 		return
 
+	hold_note.note_id = note_id
+	hold_note.result.connect(note_judge.report_result)
 	notes_root.add_child(hold_note)
 
 	var setup_succeeded: bool = hold_note.setup(

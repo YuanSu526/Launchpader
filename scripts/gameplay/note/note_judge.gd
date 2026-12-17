@@ -2,6 +2,9 @@ class_name NoteJudge
 extends Node
 
 
+signal judged(result: Dictionary)
+
+
 const PERFECT_WINDOW: float = 0.03
 # Not used for scoring. Used as an ultimate timing-accuracy evaluation.
 
@@ -131,6 +134,7 @@ func try_hit(lane: int) -> void:
 	if tap_note != null:
 		tap_note.was_judged = true
 		tap_note.is_active = false
+		report_result(tap_note, "tap_hit", judgment_name, current_time)
 		tap_note.queue_free()
 		return
 
@@ -141,6 +145,18 @@ func try_hit(lane: int) -> void:
 			judgment_name,
 			current_time
 		)
+
+
+func report_result(note: Node, event_type: String, grade: String, time: float) -> void:
+	var target: float = note.hit_time
+	if event_type in ["hold_completed", "hold_released_early"]:
+		target = note.end_time
+	judged.emit({
+		"note_id": note.note_id, "lane": note.lane,
+		"note_type": "tap" if note is MovingNote else "hold",
+		"judgment": grade, "timing_error": time - target,
+		"judgment_time": time, "event_type": event_type
+	})
 
 
 func find_note_to_judge(lane: int, current_time: float) -> Node:

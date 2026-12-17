@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/gameplay/gameplay.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/development/test_charts/stage_demo_a.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/development/test_charts/stage_demo_a_performance.gd" id="3"]
+
+[node name="StageDemoA" instance=ExtResource("1")]
+
+[node name="ChartPlayer" parent="." index="5"]
+test_chart_script = ExtResource("2")
+
+[node name="PerformanceController" parent="StageEffects" index="3"]
+performance_chart = ExtResource("3")

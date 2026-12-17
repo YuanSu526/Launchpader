@@ -16,6 +16,10 @@
 [ext_resource type="Script" uid="uid://cyo6yu5qvt0wv" path="res://scripts/gameplay/note/note_judge.gd" id="12_i6m2i"]
 [ext_resource type="Script" uid="uid://d1to67uy0xs77" path="res://scripts/gameplay/note_motion/note_motion_controller.gd" id="12_td3fc"]
 [ext_resource type="Script" uid="uid://bh8h58n013sya" path="res://scripts/gameplay/lane_guides.gd" id="13_guides"]
+[ext_resource type="Script" path="res://scripts/gameplay/stage_effects/grid_light_controller.gd" id="grid_light_controller"]
+[ext_resource type="Script" path="res://scripts/gameplay/stage_effects/stage_effect_player.gd" id="stage_effect_player"]
+[ext_resource type="Script" path="res://scripts/development/stage_effect_test_controller.gd" id="stage_effect_test_controller"]
+[ext_resource type="Script" path="res://scripts/gameplay/stage_effects/performance_controller.gd" id="performance_controller"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_na5sn"]
 shading_mode = 0
@@ -168,12 +172,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.225, 3.225)
 material_override = SubResource("StandardMaterial3D_elxb5")
 mesh = SubResource("BoxMesh_2gt0u")
 
-[node name="CellInputController" type="Node" parent="Tunnel/JudgmentSurface" unique_id=151809178 node_paths=PackedStringArray("cells_root", "note_judge")]
+[node name="CellInputController" type="Node" parent="Tunnel/JudgmentSurface" unique_id=151809178 node_paths=PackedStringArray("grid_lights", "note_judge")]
 script = ExtResource("2_2p25t")
-cells_root = NodePath("../Cells")
+grid_lights = NodePath("../../../StageEffects/GridLightController")
 note_judge = NodePath("../../../NoteJudge")
-inactive_color = Color(0.6627451, 0.69803923, 0.7607843, 0.05882353)
-active_color = Color(0.87, 0.9176667, 1, 0.19607843)
 
 [node name="AutomaticCellInputController" type="Node" parent="Tunnel/JudgmentSurface" unique_id=688119175 node_paths=PackedStringArray("gameplay_clock", "chart_player", "cell_input_controller")]
 script = ExtResource("3_krs01")
@@ -330,3 +332,24 @@ script = ExtResource("12_td3fc")
 base_note_speed = 30.0
 
 [node name="GameplayState" type="Node" parent="." unique_id=870090017]
+
+[node name="StageEffects" type="Node" parent="."]
+
+[node name="GridLightController" type="Node" parent="StageEffects" node_paths=PackedStringArray("cells_root")]
+script = ExtResource("grid_light_controller")
+cells_root = NodePath("../../Tunnel/JudgmentSurface/Cells")
+
+[node name="StageEffectPlayer" type="Node" parent="StageEffects" node_paths=PackedStringArray("gameplay_clock", "grid", "note_judge")]
+script = ExtResource("stage_effect_player")
+gameplay_clock = NodePath("../../GameplayClock")
+grid = NodePath("../GridLightController")
+note_judge = NodePath("../../NoteJudge")
+
+[node name="StageEffectTestController" type="Node" parent="StageEffects" node_paths=PackedStringArray("player")]
+script = ExtResource("stage_effect_test_controller")
+player = NodePath("../StageEffectPlayer")
+
+[node name="PerformanceController" type="Node" parent="StageEffects" node_paths=PackedStringArray("player", "chart_player")]
+script = ExtResource("performance_controller")
+player = NodePath("../StageEffectPlayer")
+chart_player = NodePath("../../ChartPlayer")

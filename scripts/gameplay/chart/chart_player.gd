@@ -2,6 +2,9 @@ class_name ChartPlayer
 extends Node
 
 
+signal chart_changed
+
+
 const CHORD_TIME_QUANTIZATION: float = 0.00001
 
 
@@ -139,6 +142,7 @@ func load_chart_events(
 		return false
 
 	var prepared_events: Array[Dictionary] = []
+	var ids := {}
 
 	for event_index: int in range(raw_events.size()):
 		var prepared_event: Dictionary = prepare_note_event(
@@ -154,12 +158,22 @@ func load_chart_events(
 			chart_events.clear()
 			next_event_index = 0
 			is_chart_loaded = false
+			_chart_changed()
 
 			if not speed_was_already_locked:
 				note_motion_controller.unlock_base_note_speed()
 
 			return false
 
+		# Source order is stable across sorting, motion plans and offset changes.
+		var value: Variant = raw_events[event_index].get("note_id")
+		var id := str(value) if value is String or value is int else ""
+		if id.is_empty() or id.begins_with("@") or ids.has(id):
+			if raw_events[event_index].has("note_id"):
+				push_warning("ChartPlayer: invalid or duplicate note_id at %d" % event_index)
+			id = "@%d" % event_index
+		ids[id] = true
+		prepared_event["note_id"] = id
 		prepared_events.append(prepared_event)
 
 	mark_chord_events(prepared_events)
@@ -169,6 +183,7 @@ func load_chart_events(
 
 	next_event_index = 0
 	is_chart_loaded = true
+	_chart_changed()
 
 	print(
 		"ChartPlayer: Loaded chart with locked Base Note Speed ",
@@ -184,6 +199,7 @@ func unload_chart() -> void:
 	is_chart_loaded = false
 
 	note_motion_controller.unlock_base_note_speed()
+	_chart_changed()
 
 	print("ChartPlayer: Chart unloaded.")
 
@@ -901,6 +917,11 @@ func compare_chart_events(
 	return spawn_time_a < spawn_time_b
 
 
+func _chart_changed() -> void:
+	note_spawner.clear_notes()
+	chart_changed.emit()
+
+
 func start_chart() -> void:
 	if not is_chart_loaded:
 		push_warning(
@@ -908,6 +929,7 @@ func start_chart() -> void:
 		)
 		return
 
+	note_spawner.clear_notes()
 	next_event_index = 0
 	skip_expired_events()
 
@@ -958,7 +980,8 @@ func spawn_event(event: Dictionary) -> void:
 			lane,
 			head_motion_plan,
 			tail_motion_plan,
-			is_chord_note
+			is_chord_note,
+			event.get("note_id", "")
 		)
 
 		if print_spawn_events:
@@ -980,7 +1003,8 @@ func spawn_event(event: Dictionary) -> void:
 	note_spawner.spawn_note_from_motion_plan(
 		lane,
 		motion_plan,
-		is_chord_note
+		is_chord_note,
+		event.get("note_id", "")
 	)
 
 	if print_spawn_events:
@@ -1250,10 +1274,12 @@ func _on_clock_started() -> void:
 
 
 func _on_clock_stopped() -> void:
+	note_spawner.clear_notes()
 	next_event_index = 0
 
 
 func _on_clock_finished() -> void:
+	note_spawner.clear_notes()
 	print("ChartPlayer: Music finished.")
 
 

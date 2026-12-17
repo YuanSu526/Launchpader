@@ -28,6 +28,9 @@ var cap_thickness: float = 0.1
 var failed_opacity_multiplier: float = 0.35
 
 
+signal result(note: Node, event_type: String, grade: String, time: float)
+
+var note_id: String = ""
 var gameplay_clock: GameplayClock
 var note_motion_controller: NoteMotionController
 var note_judge: Node
@@ -235,7 +238,7 @@ func _update_state(current_time: float) -> void:
 
 	if state == HoldState.ACTIVE_HOLD:
 		if current_time >= end_time or is_equal_approx(current_time, end_time):
-			state = HoldState.COMPLETED
+			_complete(current_time)
 			return
 
 		if not _is_lane_pressed():
@@ -284,6 +287,7 @@ func register_head_judgment(
 		return true
 
 	state = HoldState.ACTIVE_HOLD
+	result.emit(self, "hold_started", judgment_name, judgment_time)
 	return true
 
 
@@ -322,14 +326,18 @@ func handle_lane_released(release_time: float) -> void:
 
 	first_release_time = release_time
 
-	if (
-		release_time >= end_time - NoteJudge.ACCURATE_WINDOW
-		and release_time <= end_time
-	):
-		state = HoldState.COMPLETED
+	# The clock may already have crossed the tail before this note's next
+	# process callback. A lane held through the tail has completed normally.
+	if release_time >= end_time - NoteJudge.ACCURATE_WINDOW:
+		_complete(release_time)
 		return
 
 	state = HoldState.PENDING_RELEASE
+
+
+func _complete(time: float) -> void:
+	state = HoldState.COMPLETED
+	result.emit(self, "hold_completed", head_judgment, time)
 
 
 func enter_failed_playback(reason: String = "Hold failed") -> void:
@@ -342,6 +350,10 @@ func enter_failed_playback(reason: String = "Hold failed") -> void:
 	failure_reason = reason
 	head_is_locked = true
 	state = HoldState.FAILED_PLAYBACK
+	if is_finite(first_release_time):
+		result.emit(self, "hold_released_early", "Miss", first_release_time)
+	else:
+		result.emit(self, "hold_failed", head_judgment, head_judgment_time)
 	set_failed_visual()
 
 

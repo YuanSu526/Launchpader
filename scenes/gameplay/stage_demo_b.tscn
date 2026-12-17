@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://21ukwllm717e"]
+
+[ext_resource type="PackedScene" uid="uid://xk4b08vhyuti" path="res://scenes/gameplay/gameplay.tscn" id="1"]
+[ext_resource type="Script" uid="uid://co3n6p31aupdm" path="res://scripts/development/test_charts/stage_demo_b.gd" id="2"]
+[ext_resource type="Script" uid="uid://hmtaurbnpy56" path="res://scripts/development/test_charts/stage_demo_b_performance.gd" id="3"]
+
+[node name="StageDemoB" unique_id=1993398596 instance=ExtResource("1")]
+
+[node name="ChartPlayer" parent="." index="5" unique_id=726242177]
+test_chart_script = ExtResource("2")
+
+[node name="GridLightController" parent="StageEffects" index="0"]
+maximum_effect_alpha = 0.2
+
+[node name="PerformanceController" parent="StageEffects" index="3"]
+performance_chart = ExtResource("3")

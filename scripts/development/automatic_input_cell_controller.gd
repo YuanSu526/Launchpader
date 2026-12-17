@@ -50,6 +50,7 @@ func _ready() -> void:
 		set_process(false)
 		return
 
+	chart_player.chart_changed.connect(reset_automatic_playback)
 	gameplay_clock.clock_started.connect(_on_clock_started)
 	gameplay_clock.clock_stopped.connect(_on_clock_stopped)
 	gameplay_clock.clock_finished.connect(_on_clock_finished)
