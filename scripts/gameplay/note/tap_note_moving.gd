@@ -36,7 +36,8 @@ func setup(
 	new_motion_plan: Dictionary,
 	new_miss_window: float,
 	new_lane: int,
-	new_is_chord_note: bool = false
+	new_is_chord_note: bool = false,
+	darkening: float = 0.0
 ) -> bool:
 	if new_gameplay_clock == null:
 		push_error(
@@ -132,6 +133,7 @@ func setup(
 
 	miss_window = new_miss_window
 	lane = new_lane
+	fade_material.albedo_color = fade_material.albedo_color.darkened(darkening)
 	is_chord_note = new_is_chord_note
 
 	if not _configure_chord_indicator():
@@ -232,7 +234,7 @@ func update_late_window_fade(current_time: float) -> void:
 	# The note becomes transparent quickly after Hit Time, then slows down.
 	var opacity_multiplier: float = pow(
 		1.0 - late_progress,
-		3.0
+		12.0
 	)
 
 	var color: Color = fade_material.albedo_color

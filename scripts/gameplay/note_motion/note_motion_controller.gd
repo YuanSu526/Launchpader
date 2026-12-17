@@ -6,7 +6,7 @@ extends Node
 
 const WORLD_SPEED_MULTIPLIER: float = 3.0
 
-@export_range(1.0, 15.0, 0.1)
+@export_range(1.0, 30.0, 0.1)
 var base_note_speed: float = 4.0
 
 

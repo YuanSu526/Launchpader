@@ -13,6 +13,11 @@ extends Node
 @export_category("Note")
 @export var note_scene: PackedScene
 @export var hold_note_scene: PackedScene
+@export_range(0.0, 1.0, 0.01) var center_note_darkening: float = -0.25
+
+
+func _lane_darkening(lane: int) -> float:
+	return center_note_darkening if lane in [5, 6, 9, 10] else 0.0
 
 
 func _ready() -> void:
@@ -228,7 +233,8 @@ func spawn_note_from_motion_plan(
 		motion_plan,
 		NoteJudge.BAD_WINDOW,
 		lane,
-		is_chord_note
+		is_chord_note,
+		_lane_darkening(lane)
 	)
 
 	if not setup_succeeded:
@@ -376,7 +382,8 @@ func spawn_hold_note_from_motion_plans(
 		head_motion_plan,
 		tail_motion_plan,
 		lane,
-		is_chord_note
+		is_chord_note,
+		_lane_darkening(lane)
 	)
 
 	if not setup_succeeded:
