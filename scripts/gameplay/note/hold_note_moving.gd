@@ -82,7 +82,8 @@ func setup(
 	new_head_motion_plan: Dictionary,
 	new_tail_motion_plan: Dictionary,
 	new_lane: int,
-	new_is_chord_note: bool = false
+	new_is_chord_note: bool = false,
+	darkening: float = 0.0
 ) -> bool:
 	if new_gameplay_clock == null:
 		push_error("HoldNote: Gameplay Clock has not been assigned.")
@@ -184,6 +185,8 @@ func setup(
 	failure_reason = ""
 
 	_ensure_visual_isolation()
+	for material in _isolated_materials:
+		material.albedo_color = material.albedo_color.darkened(darkening)
 	_update_runtime_at_time(gameplay_clock.get_gameplay_time())
 	return true
 
